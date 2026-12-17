@@ -4,10 +4,7 @@
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Cultural Houses of Armenia — Digital Archive</title>
-<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <style>
 :root{--paper:#eeeae2;--ink:#171717;--muted:#77736b;--line:#b9b4aa;--card:#f7f5f0}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif}
@@ -1083,7 +1080,7 @@ body > section[id]{scroll-margin-top:calc(var(--header-h, 74px) + 12px)}
 <body>
 <header><a class="brand" href="#" id="siteLogo">DK / ARMENIA</a><button class="btn site-menu-button" id="siteMenuButton" type="button" aria-expanded="false" aria-controls="siteNav">MENU</button><nav aria-label="Main navigation" class="nav" id="siteNav">
 <a href="#catalog">CATALOG</a><a href="#map-section">MAP</a><a href="#routes">ROUTES</a><a href="#fieldwork">FIELDWORK</a><a href="#data">DATA</a><a href="#selection">SELECTION</a><a href="#support">SUPPORT</a><a href="#about">ABOUT</a>
-</nav><div class="head"><span class="cloud-status" id="cloudStatus">CLOUD</span><button class="btn" id="settingsBtn">SETTINGS</button><button class="btn" id="adminBtn">ADMIN LOGIN</button><button class="btn" id="adminPanelBtn" style="display:none">ADMIN PANEL</button><button class="btn" id="backupBtn">BACKUP</button><button class="btn dark" id="addBtn">+ ADD</button></div></header>
+</nav><div class="head"><span class="cloud-status" id="cloudStatus" role="status">CLOUD</span><button class="btn" id="retryArchiveSync" type="button" hidden>RETRY SYNC</button><button class="btn" id="exitRecovery" type="button" hidden>RETURN TO CLOUD ARCHIVE</button><button class="btn" id="settingsBtn">SETTINGS</button><button class="btn" id="adminBtn">ADMIN LOGIN</button><button class="btn" id="adminPanelBtn" style="display:none">ADMIN PANEL</button><button class="btn" id="backupBtn">BACKUP</button><button class="btn dark" id="addBtn">+ ADD</button></div></header>
 <section class="hero">
 <div class="hero-bg"></div>
 <div class="kicker" id="heroKicker">DIGITAL ARCHIVE / ARCHITECTURAL ATLAS / ARMENIA</div>
@@ -1095,7 +1092,7 @@ body > section[id]{scroll-margin-top:calc(var(--header-h, 74px) + 12px)}
 <div class="passport-link-status" id="passportLinkStatus" role="status" hidden></div>
 <div class="catalog-topline">
 <div><div class="small" id="catalogKicker">OBJECT DATABASE / ARMENIA</div><div class="catalog-title-row"><div class="sectiontitle" id="catalogTitle">Catalog</div><div class="catalog-count" id="count">0 OBJECTS</div></div></div>
-<div class="catalog-top-actions"><button class="btn" id="catalogReset" type="button">RESET FILTERS</button><button class="btn dark" id="catalogMapJump" type="button">OPEN MAP →</button></div>
+<div class="catalog-top-actions"><button class="btn" id="catalogReset" type="button">RESET FILTERS</button><button class="btn" id="coordinateImportBtn" type="button" hidden>IMPORT COORDINATES</button><input id="coordinateImportInput" type="file" accept=".csv,text/csv" hidden><span id="coordinateImportStatus" class="small" role="status"></span><button class="btn dark" id="catalogMapJump" type="button">OPEN MAP →</button></div>
 </div>
 <div class="catalog-toolbar">
 <div class="catalog-search-wrap"><span>⌕</span><input autocomplete="off" id="search" aria-label="Search cultural houses" placeholder="SEARCH CULTURAL HOUSE, SETTLEMENT..."/></div>
@@ -1103,7 +1100,7 @@ body > section[id]{scroll-margin-top:calc(var(--header-h, 74px) + 12px)}
 </div>
 <div class="catalog-subbar">
 <div class="catalog-status-filters"><button class="catalog-chip active" data-catalog-status="">ALL</button><button class="catalog-chip" data-catalog-status="visited">● VISITED</button><button class="catalog-chip" data-catalog-status="planned">◐ PLANNED</button><button class="catalog-chip" data-catalog-status="not_visited">○ NOT VISITED</button></div>
-<div class="catalog-controls"><div class="catalog-note" id="pageSummary">SHOWING 0–0 OF 0</div><div class="view-switch"><button class="active" id="viewGrid" type="button">GRID</button><button id="viewCompact" type="button">COMPACT</button><button id="viewList" type="button">LIST</button><button id="viewMap" type="button">MAP</button></div></div>
+<div class="catalog-controls"><select id="catalogCoordinates" aria-label="Map coordinates"><option value="">ALL LOCATIONS</option><option value="located">WITH COORDINATES</option><option value="missing">MISSING COORDINATES</option></select><div class="catalog-note" id="pageSummary">SHOWING 0–0 OF 0</div><div class="view-switch"><button class="active" id="viewGrid" type="button">GRID</button><button id="viewCompact" type="button">COMPACT</button><button id="viewList" type="button">LIST</button><button id="viewMap" type="button">MAP</button></div></div>
 </div>
 <div class="cards" id="cards"></div><div class="pagination" id="pagination"></div>
 </section>
@@ -1134,7 +1131,7 @@ body > section[id]{scroll-margin-top:calc(var(--header-h, 74px) + 12px)}
 <aside class="routes-sidebar">
 <div><div class="sectiontitle" style="font-size:26px">ROUTES <span class="small" id="routesCountSmall" style="margin-left:8px">00</span></div><p style="font-size:12px;line-height:1.55;color:var(--muted)">Create and explore architectural journeys between Armenia's cultural houses.</p></div>
 <button class="route-create" id="createRouteBtn">＋ CREATE NEW ROUTE</button>
-<div class="routes-subtitle">SAVED ROUTES</div><div class="saved-routes" id="savedRoutes"></div>
+<div class="routes-subtitle">SAVED ROUTES</div><div class="saved-routes" id="savedRoutes"></div><p class="small" id="routeSyncStatus" role="status">Routes are saved in this browser. Sign in to sync across devices.</p>
 <div class="route-note">Routes follow roads automatically when an online routing service is available and can be edited or deleted at any time.</div>
 </aside>
 <main class="routes-center">
@@ -1412,7 +1409,7 @@ Interior conservation"></textarea></div>
 <div class="selection-editor-note">Ավելացրեք ցանկացած լրացուցիչ տեղեկատվական դաշտ, որը անհրաժեշտ է տվյալ օբյեկտի համար։</div>
 <div id="passportCustomFields" class="passport-custom-fields"></div>
 <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" type="button" id="addPassportCustomField">+ ԱՎԵԼԱՑՆԵԼ ԴԱՇՏ</button></div>
-<div class="actions"><button class="btn" id="deleteBtn" style="background:#8d3333;color:#fff">DELETE</button><button class="btn" data-close="editorOverlay">CANCEL</button><button class="btn dark" id="saveBtn">SAVE ALL CHANGES</button></div></div></div>
+<div id="passportDraftStatus" role="status" class="small"></div><div class="actions"><button class="btn" id="deleteBtn" style="background:#8d3333;color:#fff">DELETE</button><button class="btn" data-close="editorOverlay">CANCEL</button><button class="btn dark" id="saveBtn">SAVE ALL CHANGES</button></div></div></div>
 <div class="object-overlay" id="objectOverlay"><div class="object-page" id="objectPage"></div></div>
 <div class="overlay" id="detailOverlay"><div class="modal"><button class="close" data-close="detailOverlay">×</button><div id="detailContent"></div></div></div>
 <div class="overlay" id="settingsOverlay"><div class="modal"><button class="close" data-close="settingsOverlay">×</button><h2>Site Builder / Interface</h2><div class="small">You control the visual language of the entire website. Save and test freely — your original files are untouched.</div><div class="formgrid">
@@ -1505,6 +1502,9 @@ Interior conservation"></textarea></div>
 </div>
 <div class="small admin-footnote">Changes made through the archive editor are saved to Supabase when you are signed in. This panel also checks missing research data before publication.</div>
 </div></div>
+<script src="./js/archive-storage.js"></script>
+<script src="./js/catalog.js"></script>
+<script src="./js/maps.js"></script>
 <script id="password-recovery-system">
 (function(){
   let recoveryHandled=false;
@@ -1595,52 +1595,18 @@ const REAL_STATS={"objects": 96, "settlements": 96, "regions": 10, "abandoned": 
 const SUPABASE_URL="https://ehtfijhacqaqzntkpopq.supabase.co";
 const SUPABASE_KEY="sb_publishable_38w60vUcqJ1w9KSPJpJUYg_rxcw5non";
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY)||null; window.supabaseClient=supabaseClient; window.getArchiveAdminUser=()=>adminUser;
-let cloudMode=true, cloudReady=false, cloudSyncTimer=null, cloudKnownIds=new Set();
+let cloudReady=false,cloudSyncTimer=null,cloudKnownIds=new Set(),recoveryActive=false;
 let researchLog=[];let caseIds=[];let articleBlocks=[];let sitePages=[];
 let compareIds=[];let discoveries=[];
 let db=Array.isArray(INITIAL_DATA)?INITIAL_DATA.map((x,i)=>({...x,id:x.id||i+1,photos:Array.isArray(x.photos)?x.photos:[]})):[];
-const DK_LOCAL_IDB="dk-armenia-local-v2",DK_LOCAL_STORE="archive";
-function dkCompactArchive(list){return(Array.isArray(list)?list:[]).map(x=>{const y={...x};delete y.photos;delete y.photo_items;delete y._photo;delete y._photos;return y;});}
-function dkOpenLocalDB(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("IndexedDB unavailable"));const req=indexedDB.open(DK_LOCAL_IDB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DK_LOCAL_STORE))req.result.createObjectStore(DK_LOCAL_STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("IndexedDB open failed"));});}
-async function dkSaveFullArchive(list){const dbi=await dkOpenLocalDB();await new Promise((resolve,reject)=>{const tx=dbi.transaction(DK_LOCAL_STORE,"readwrite"),store=tx.objectStore(DK_LOCAL_STORE);store.put({id:"current",db:Array.isArray(list)?list:[],savedAt:new Date().toISOString()});tx.oncomplete=()=>{dbi.close();resolve();};tx.onerror=()=>{dbi.close();reject(tx.error||new Error("IndexedDB save failed"));};tx.onabort=()=>{dbi.close();reject(tx.error||new Error("IndexedDB save aborted"));};});}
-async function dkLoadFullArchive(){try{const dbi=await dkOpenLocalDB();return await new Promise((resolve,reject)=>{const tx=dbi.transaction(DK_LOCAL_STORE,"readonly"),req=tx.objectStore(DK_LOCAL_STORE).get("current");req.onsuccess=()=>{dbi.close();resolve(req.result&&Array.isArray(req.result.db)?req.result.db:null)};req.onerror=()=>{dbi.close();reject(req.error||new Error("IndexedDB read failed"));};});}catch(e){return null;}}
-async function dkSaveArchiveSafe(list,backup=true,markDirty=true){if(!Array.isArray(list))return{ok:false,error:new Error("Archive must be an array")};let indexedOk=false;try{await dkSaveFullArchive(list);indexedOk=true;}catch(e){console.warn("IndexedDB archive save failed:",e);}const compact=JSON.stringify(dkCompactArchive(list));try{if(backup)localStorage.setItem("dk_passport_backup_v2",compact);localStorage.setItem("dk_archive_v9",compact);if(markDirty)localStorage.setItem("dk_archive_dirty_v1","1");localStorage.setItem("dk_archive_saved_at_v1",new Date().toISOString());return{ok:true,indexedOk};}catch(e){console.warn("Compact local archive save failed; previous local copy is being preserved:",e);try{const emergency=JSON.stringify(dkCompactArchive(list).map(x=>{delete x.notes;return x;}));localStorage.setItem("dk_archive_v9",emergency);if(markDirty)localStorage.setItem("dk_archive_dirty_v1","1");return{ok:true,indexedOk,fallback:true};}catch(e2){return{ok:indexedOk,indexedOk,error:e2};}}}
-async function dkLoadArchiveSafe(){
-  let compact=null,backup=null;
-  try{compact=JSON.parse(localStorage.getItem("dk_archive_v9")||"null");}catch(e){}
-  try{backup=JSON.parse(localStorage.getItem("dk_passport_backup_v2")||"null");}catch(e){}
-  const full=await dkLoadFullArchive();
-  if(Array.isArray(full)&&full.length){
-    if(!Array.isArray(compact)||!compact.length)return full;
-    let dirty=[];
-    try{dirty=JSON.parse(localStorage.getItem("dk_archive_dirty_ids_v1")||"[]");if(!Array.isArray(dirty))dirty=[];}catch(e){}
-    const dirtySet=new Set(dirty.map(String));
-    if(!dirtySet.size)return full;
-    const fullById=new Map(full.map(x=>[String(x.id??x.no??""),x]));
-    const compactById=new Map(compact.map(x=>[String(x.id??x.no??""),x]));
-    const result=full.map(f=>{
-      const key=String(f.id??f.no??""),local=compactById.get(key);
-      if(!local||!dirtySet.has(key))return f;
-      return {...f,...local,photos:Array.isArray(f.photos)&&f.photos.length?f.photos:(Array.isArray(local.photos)?local.photos:[]),photo_categories:Array.isArray(f.photo_categories)&&f.photo_categories.length?f.photo_categories:(Array.isArray(local.photo_categories)?local.photo_categories:[])};
-    });
-    if(dirtySet.has("__new__")){
-      const known=new Set(result.map(x=>String(x.id??x.no??"")));
-      compact.forEach(x=>{const key=String(x.id??x.no??"");if(!known.has(key))result.push(x);});
-    }
-    return result;
-  }
-  if(Array.isArray(compact)&&compact.length)return compact;
-  return Array.isArray(backup)&&backup.length?backup:null;
-}
-
 let settings={style:"standard",zoom:8,marker:"status",icon:"pin",view:"grid",theme:"paper",accent:"#171717",title:"CULTURAL HOUSES OF ARMENIA",logo:"DK / ARMENIA",
  bg:"#eeeae2",text:"#171717",muted:"#77736b",line:"#b9b4aa",card:"#f7f5f0",font:"Arial,sans-serif",fontSize:16,
  headerH:74,headerPad:28,navGap:24,navSize:11,navSpacing:".12em",contentPad:28,sectionPad:82,lineW:1,
  btnRadius:0,cardRadius:0,cardGap:1,shadow:"none",heroHeight:"screen",heroOpacity:.55,heroFilter:"grayscale(1)",
- cardHeight:260,columns:3,pageSize:8,pageBg:"",customCSS:"",content:{nav:["CATALOG","MAP","ROUTES","FIELDWORK","DATA","SELECTION","SUPPORT","ABOUT"],heroKicker:"DIGITAL ARCHIVE / ARCHITECTURAL ATLAS / ARMENIA",statLabels:["OBJECTS","SETTLEMENTS","REGIONS","ABANDONED"],supportTitle:"SUPPORT THE ARCHIVE",supportIntro:"Help document, preserve and activate Armenia’s cultural houses.",aboutKicker:"ABOUT THE PROJECT",aboutTitle:"ABOUT",aboutSubtitle:"THE PROJECT BEHIND THE ARCHIVE",aboutIntro:"CH / Armenia is a digital archive and research platform dedicated to documenting, preserving and activating the cultural houses of Armenia.",heroPrimary:"EXPLORE MAP  →",heroSecondary:"BROWSE ARCHIVE  →",catalogKicker:"OBJECT DATABASE / ARMENIA",catalogTitle:"Catalog",mapKicker:"CONNECTED FIELDWORK LAYER",mapTitle:"Map",mapHelp:"A building from the catalog can be attached to the map without re-entering its data. Click ADD TO MAP on a card, then choose its location once. After that, the card and map point stay connected.",routesKicker:"ROUTE ARCHIVE",routesCopy:"BUILD, SAVE AND EXPLORE RESEARCH ROUTES BETWEEN CULTURAL HOUSES. SELECT OBJECTS FROM THE DATABASE AND FOLLOW THEIR CONNECTION ACROSS ARMENIA.",fieldworkKicker:"FIELD RESEARCH ARCHIVE",fieldworkTitle:"FIELDWORK ARCHIVE",fieldworkCopy:"DOCUMENTING REAL VISITS, OBSERVATIONS, PHOTOGRAPHS AND RESEARCH NOTES FROM CULTURAL HOUSES ACROSS ARMENIA.",dataKicker:"RESEARCH DATABASE / LIVE OVERVIEW",dataTitle:"DATA",dataCopy:"A compact overview of the archive. Explore patterns here; browse individual cultural houses in the Catalog.",selectionKicker:"PROJECT SELECTION / RESEARCH METHOD",selectionTitle:"Selection for design",selectionCopy:"A transparent method for selecting 5–10 cultural houses for project development from the full research database.",visible:{catalog:true,"map-section":true,routes:true,fieldwork:true,data:true,selection:true,support:true,about:true}},
- ...JSON.parse(localStorage.getItem("dk_settings_v9")||"{}")};
-let map,layer,tile,editing=-1,newPhoto=null,newPhotos=[],addingPoint=false,mapStatus="",pendingMapIndex=null;
-let routeIds=JSON.parse(localStorage.getItem("dk_route_v10")||"[]");
+ cardHeight:260,columns:3,pageSize:12,pageBg:"",customCSS:"",content:{nav:["CATALOG","MAP","ROUTES","FIELDWORK","DATA","SELECTION","SUPPORT","ABOUT"],heroKicker:"DIGITAL ARCHIVE / ARCHITECTURAL ATLAS / ARMENIA",statLabels:["OBJECTS","SETTLEMENTS","REGIONS","ABANDONED"],supportTitle:"SUPPORT THE ARCHIVE",supportIntro:"Help document, preserve and activate Armenia’s cultural houses.",aboutKicker:"ABOUT THE PROJECT",aboutTitle:"ABOUT",aboutSubtitle:"THE PROJECT BEHIND THE ARCHIVE",aboutIntro:"CH / Armenia is a digital archive and research platform dedicated to documenting, preserving and activating the cultural houses of Armenia.",heroPrimary:"EXPLORE MAP  →",heroSecondary:"BROWSE ARCHIVE  →",catalogKicker:"OBJECT DATABASE / ARMENIA",catalogTitle:"Catalog",mapKicker:"CONNECTED FIELDWORK LAYER",mapTitle:"Map",mapHelp:"A building from the catalog can be attached to the map without re-entering its data. Click ADD TO MAP on a card, then choose its location once. After that, the card and map point stay connected.",routesKicker:"ROUTE ARCHIVE",routesCopy:"BUILD, SAVE AND EXPLORE RESEARCH ROUTES BETWEEN CULTURAL HOUSES. SELECT OBJECTS FROM THE DATABASE AND FOLLOW THEIR CONNECTION ACROSS ARMENIA.",fieldworkKicker:"FIELD RESEARCH ARCHIVE",fieldworkTitle:"FIELDWORK ARCHIVE",fieldworkCopy:"DOCUMENTING REAL VISITS, OBSERVATIONS, PHOTOGRAPHS AND RESEARCH NOTES FROM CULTURAL HOUSES ACROSS ARMENIA.",dataKicker:"RESEARCH DATABASE / LIVE OVERVIEW",dataTitle:"DATA",dataCopy:"A compact overview of the archive. Explore patterns here; browse individual cultural houses in the Catalog.",selectionKicker:"PROJECT SELECTION / RESEARCH METHOD",selectionTitle:"Selection for design",selectionCopy:"A transparent method for selecting 5–10 cultural houses for project development from the full research database.",visible:{catalog:true,"map-section":true,routes:true,fieldwork:true,data:true,selection:true,support:true,about:true}},
+ ...readBrowserValue("dk_settings_v9",{})};
+let map,layer,tile,editing=-1,newPhoto=null,newPhotos=[],addingPoint=false,mapStatus="",pendingMapBuilding=null;
+let routeIds=readBrowserValue("dk_route_v10",[]);
 function markLocalWorkspaceDirty(){
   try{
     localStorage.setItem("dk_workspace_dirty_v1","1");
@@ -1763,63 +1729,81 @@ function applyInterface(){
   if(settings.customCSS){old=document.createElement("style");old.id="customUserCSS";old.textContent=settings.customCSS;document.head.appendChild(old);}
   applySiteContent();
 }
-const DK_DIRTY_IDS_KEY="dk_archive_dirty_ids_v1";
-function getDirtyArchiveIds(){
-  try{
-    const raw=JSON.parse(localStorage.getItem(DK_DIRTY_IDS_KEY)||"[]");
-    return Array.isArray(raw)?raw.map(String):[];
-  }catch(e){return[];}
-}
-function markArchiveDirty(id){
-  try{
-    const ids=new Set(getDirtyArchiveIds());
-    ids.add(id!=null&&id!==""?String(id):"__new__");
-    localStorage.setItem(DK_DIRTY_IDS_KEY,JSON.stringify([...ids]));
-    localStorage.setItem("dk_archive_dirty_v1","1");
-  }catch(e){}
-}
-function clearArchiveDirty(id){
-  try{
-    const ids=new Set(getDirtyArchiveIds());
-    if(id!=null&&id!=="")ids.delete(String(id));
-    ids.delete("__new__");
-    if(ids.size) localStorage.setItem(DK_DIRTY_IDS_KEY,JSON.stringify([...ids]));
-    else{
-      localStorage.removeItem(DK_DIRTY_IDS_KEY);
-      localStorage.removeItem("dk_archive_dirty_v1");
-    }
-  }catch(e){}
-}
-async function syncDirtyArchiveToCloud(){
-  const ids=getDirtyArchiveIds();
-  if(!ids.length)return {ok:true,none:true};
-  const pending=new Set(ids);
-  try{
-    for(const building of db){
-      const id=building?.id;
-      if((id!=null&&pending.has(String(id))) || (pending.has("__new__")&&(!id||Number(id)<=0))){
-        const result=await syncBuildingToCloud(building,false);
-        if(!result.ok)throw result.error||new Error(result.reason||"Cloud sync failed");
-        clearArchiveDirty(building.id);
-        pending.delete(String(building.id||""));
+let activeArchiveSync=null;
+let cloudArchiveLoading=null;
+async function flushArchiveEdits(){
+  if(!adminUser||!cloudReady||recoveryActive)return {ok:false,reason:"offline"};
+  let problem=null;
+  for(const building of db.filter(item=>item.archivePending)){
+    const pending=building.archivePending;
+    const baseUpdatedAt=pending.baseUpdatedAt;
+    const key=archiveBuildingKey(building);
+    const result=await syncBuildingToCloud(building,pending);
+    if(!result.ok){problem=problem||result;continue;}
+    const current=db.find(item=>archiveBuildingKey(item)===key);
+    if(current?.archivePending===pending){
+      delete building.archivePending;
+      try{
+        await dkAcknowledgeArchiveEdit(key,pending.mutation,db);
+      }catch(error){
+        building.archivePending=pending;
+        problem=problem||{ok:false,reason:"storage",error};
       }
+    }else if(current?.archivePending&&current.archivePending.baseUpdatedAt===baseUpdatedAt){
+      current.id=building.id;
+      current.archiveUpdatedAt=building.archiveUpdatedAt;
+      current.archivePending.baseUpdatedAt=building.archiveUpdatedAt;
+      await dkWriteRecords([archivePendingRecord(current)]);
     }
-    return {ok:true};
-  }catch(err){
-    console.error("Supabase dirty-object sync failed",err);
-    showCloudStatus("CLOUD ERROR · LOCAL COPY KEPT");
-    return {ok:false,reason:"cloud_error",error:err};
   }
-}
-function persist(sync=true){
-  dkSaveArchiveSafe(db,false,false).catch(e=>console.warn("Safe local archive save failed:",e));
+  updateLegacyDirtyIds();
+  if(problem){
+    showCloudStatus(problem.reason==="conflict"?"CLOUD CONFLICT · LOCAL COPY KEPT":"SYNC FAILED · LOCAL COPY KEPT");
+    return problem;
+  }
+  if(db.some(building=>building.archivePending)){
+    scheduleCloudSync();
+    return {ok:false,reason:"pending"};
+  }
+  showCloudStatus("CLOUD SAVED · "+db.length+" OBJECTS");
   render();
-  if(sync)scheduleCloudSync();
+  return {ok:true};
+}
+function syncDirtyArchiveToCloud(){
+  if(activeArchiveSync)return activeArchiveSync;
+  if(!db.some(building=>building.archivePending))return Promise.resolve({ok:true,none:true});
+  activeArchiveSync=flushArchiveEdits().catch(error=>{
+    console.warn("Archive queue failed",error);
+    showCloudStatus("SYNC FAILED · LOCAL COPY KEPT");
+    return {ok:false,error};
+  }).finally(()=>{activeArchiveSync=null;});
+  return activeArchiveSync;
+}
+async function persist(changed=[]){
+  const pending=changed.filter(building=>building.archivePending).map(archivePendingRecord);
+  try{
+    await dkWriteRecords([{id:"current",db,savedAt:new Date().toISOString()},...pending]);
+    updateLegacyDirtyIds();
+    if(db.some(building=>building.archivePending))showCloudStatus("LOCAL CHANGES · NOT SYNCED");
+  }catch(error){
+    showCloudStatus("LOCAL SAVE FAILED");
+    console.warn("Archive queue was not saved",error);
+    return false;
+  }
+  render();
+  if(pending.length)scheduleCloudSync();
+  return true;
 }
 function scheduleCloudSync(){
   clearTimeout(cloudSyncTimer);
-  if(adminUser&&cloudReady)cloudSyncTimer=setTimeout(()=>syncDirtyArchiveToCloud(),350);
+  if(adminUser&&cloudReady&&!recoveryActive)cloudSyncTimer=setTimeout(syncDirtyArchiveToCloud,350);
 }
+async function retryArchiveSync(){
+  if(!adminUser||recoveryActive)return;
+  if(!cloudReady)await loadCloud();
+  await syncDirtyArchiveToCloud();
+}
+window.addEventListener("online",retryArchiveSync);
 function toCloudRow(x){
   const row={
     name:x.name||"",
@@ -1878,10 +1862,11 @@ function fromCloudRow(x){
     notes:x.notes||"",
     photos:(x.extra_data&&Array.isArray(x.extra_data.photos))?x.extra_data.photos:[],photo_categories:(x.extra_data&&Array.isArray(x.extra_data.photo_categories))?x.extra_data.photo_categories:(Array.isArray(x.photo_categories)?x.photo_categories:[]),
     updated:x.updated_at||"",
-    extra_data:x.extra_data||{},usage:(x.extra_data&&x.extra_data.usage)||x.usage||"",...(x.extra_data||{})
+    extra_data:x.extra_data||{},usage:(x.extra_data&&x.extra_data.usage)||x.usage||"",...(x.extra_data||{}),
+    archiveUpdatedAt:x.updated_at||"",archiveClientId:x.archive_client_id||undefined
   };
 }
-async function syncBuildingPhotos(building){
+async function syncBuildingPhotos(building,photos,mutation){
   if(!adminUser||!building?.id)return {ok:false,reason:"admin_required"};
   try{
     const {data:existing,error:readError}=await supabaseClient.from("photos")
@@ -1889,12 +1874,8 @@ async function syncBuildingPhotos(building){
       .eq("building_id",building.id).order("sort_order",{ascending:true});
     if(readError)throw readError;
     const oldRows=Array.isArray(existing)?existing:[];
-    const desired=Array.isArray(window.editPhotoItems)?window.editPhotoItems:[];
-    const explicitlyChanged=window.editPhotoItemsChanged===true;
-    const removedUrls=new Set((Array.isArray(window.editPhotoRemovedUrls)?window.editPhotoRemovedUrls:[]).map(String));
-    if(!explicitlyChanged){
-      return {ok:true,skipped:true,items:oldRows.map(p=>({url:p.file_url,category:(p.category||"EXTERIOR").toUpperCase(),caption:p.caption||"",storage_path:p.storage_path||null}))};
-    }
+    const desired=photos.items;
+    const removedUrls=new Set(photos.removed.map(String));
 
     const usedExistingIds=new Set(),updates=[],inserts=[],finalItems=[];
     const existingByUrl=new Map();
@@ -1911,14 +1892,12 @@ async function syncBuildingPhotos(building){
         const meta=url.slice(5,comma),b64=url.slice(comma+1),mime=(meta.split(";")[0]||"image/jpeg");
         const ext=(mime.split("/")[1]||"jpg").replace("jpeg","jpg").replace("svg+xml","svg");
         const bytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
-        const path=String(building.id)+"/"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
-        const up=await supabaseClient.storage.from("archive-photos").upload(path,bytes,{contentType:mime,upsert:false});
-        if(up.error)throw up.error;
-        storagePath=path;
-        url=supabaseClient.storage.from("archive-photos").getPublicUrl(path).data.publicUrl;
-        inserts.push({building_id:Number(building.id),file_url:url,storage_path:storagePath,category,caption,sort_order:i});
-        finalItems.push({url,category,caption,storage_path:storagePath});
-        continue;
+        storagePath=`${building.id}/${mutation}-${i}.${ext}`;
+        url=supabaseClient.storage.from("archive-photos").getPublicUrl(storagePath).data.publicUrl;
+        if(!existingByUrl.has(url)){
+          const upload=await supabaseClient.storage.from("archive-photos").upload(storagePath,bytes,{contentType:mime,upsert:true});
+          if(upload.error)throw upload.error;
+        }
       }
       if(!url)continue;
       const matches=existingByUrl.get(url)||[];
@@ -1928,8 +1907,8 @@ async function syncBuildingPhotos(building){
         updates.push({id:matched.id,category,caption,sort_order:i});
         finalItems.push({url,category,caption,storage_path:matched.storage_path||null});
       }else{
-        inserts.push({building_id:Number(building.id),file_url:url,storage_path:null,category,caption,sort_order:i});
-        finalItems.push({url,category,caption,storage_path:null});
+        inserts.push({building_id:Number(building.id),file_url:url,storage_path:storagePath,category,caption,sort_order:i});
+        finalItems.push({url,category,caption,storage_path:storagePath});
       }
     }
 
@@ -1960,11 +1939,8 @@ async function syncBuildingPhotos(building){
     const removeIds=oldRows.filter(p=>removedUrls.has(String(p.file_url||""))&&!usedExistingIds.has(Number(p.id))).map(p=>p.id);
     if(removeIds.length){
       const {error}=await supabaseClient.from("photos").delete().in("id",removeIds);
-      if(error)console.warn("Removed photo links could not be cleaned up; archived files were kept.",error);
+      if(error)throw error;
     }
-    window.editPhotoItems=finalItems.map(p=>({url:p.url,category:p.category,caption:p.caption}));
-    window.editPhotoRemovedUrls=[];
-    window.editPhotoItemsChanged=false;
     return {ok:true,count:finalItems.length,items:finalItems,explicitlyCleared:finalItems.length===0&&removedUrls.size>0};
   }catch(err){
     console.error("Supabase photo archive error",err);
@@ -1980,64 +1956,68 @@ async function loadCloudPhotos(rows){
   (data||[]).forEach(p=>{const id=Number(p.building_id);if(!byId.has(id))byId.set(id,[]);byId.get(id).push({url:p.file_url,category:(p.category||"EXTERIOR").toUpperCase(),caption:p.caption||""});});
   return rows.map(x=>{const items=byId.get(Number(x.id))||[];return items.length?{...x,photos:items.map(p=>p.url),photo_categories:items.map(p=>p.category),photo_items:items}:x;});
 }
-async function syncBuildingToCloud(building,includePhotos=false){
-  if(!cloudReady) return {ok:false,reason:"cloud_offline"};
-  if(!adminUser) return {ok:false,reason:"admin_required"};
+async function syncBuildingToCloud(building,pending){
+  if(!cloudReady||!adminUser||recoveryActive)return {ok:false,reason:"offline"};
+  const fields="id,updated_at,archive_edit_id";
+  const table=()=>supabaseClient.from("buildings");
   try{
-    let row=toCloudRow(building);
+    const row=toCloudRow(building);
+    row.archive_edit_id=pending.mutation;
+    let response;
     if(row.id){
-      // Try UPDATE first. If the cloud is empty or this row is missing,
-      // automatically INSERT it instead of losing the local passport.
-      const {data,error}=await supabaseClient.from("buildings").update(row).eq("id",row.id).select().maybeSingle();
-      if(error)throw error;
-      if(!data){
-        delete row.id;
-        const {data:inserted,error:insertError}=await supabaseClient.from("buildings").insert(row).select().single();
-        if(insertError)throw insertError;
-        if(inserted&&inserted.id!=null) building.id=inserted.id;
+      response=pending.baseUpdatedAt&&Number.isFinite(Date.parse(pending.baseUpdatedAt))
+        ? await table().update(row).eq("id",row.id).eq("updated_at",pending.baseUpdatedAt).select(fields).maybeSingle()
+        : {data:null};
+      if(!response.error&&!response.data){
+        const current=await table().select(fields).eq("id",row.id).maybeSingle();
+        if(current.error)throw current.error;
+        if(current.data?.archive_edit_id!==pending.mutation)return {ok:false,reason:"conflict"};
+        response=current;
       }
     }else{
-      delete row.id;
-      const {data,error}=await supabaseClient.from("buildings").insert(row).select().single();
-      if(error)throw error;
-      if(data&&data.id!=null) building.id=data.id;
-    }
-    if(includePhotos){
-      const photoResult=await syncBuildingPhotos(building);
-      if(!photoResult.ok)throw photoResult.error||new Error("PHOTO ARCHIVE SAVE FAILED");
-      if(Array.isArray(photoResult.items)&&photoResult.items.length){
-        building.photos=photoResult.items.map(p=>p.url);
-        building.photo_categories=photoResult.items.map(p=>p.category||"EXTERIOR");
-        building.photo_items=photoResult.items;
-        const idx=db.findIndex(x=>String(x.id??"")===String(building.id??""));
-        if(idx>=0)db[idx]=building;
-        try{await dkSaveArchiveSafe(db,false,false);}catch(localErr){console.warn("Cloud-synced photos could not refresh local backup:",localErr);}
-      }else if(photoResult.explicitlyCleared){
-        building.photos=[];building.photo_categories=[];building.photo_items=[];
+      row.archive_client_id=building.archiveClientId;
+      response=await table().insert(row).select(fields).single();
+      if(response.error?.code==="23505"){
+        response=await table().select(fields).eq("archive_client_id",building.archiveClientId).maybeSingle();
+        if(!response.error&&response.data?.archive_edit_id!==pending.mutation)return {ok:false,reason:"conflict"};
       }
     }
+    if(response.error)throw response.error;
+    if(!response.data)throw new Error("Cloud save returned no building");
+    building.id=response.data.id;
+    building.archiveUpdatedAt=response.data.updated_at;
+    pending.baseUpdatedAt=response.data.updated_at;
     cloudKnownIds.add(Number(building.id));
-    showCloudStatus("CLOUD SAVED · "+db.length+" OBJECTS");
+    if(pending.photos){
+      const result=await syncBuildingPhotos(building,pending.photos,pending.mutation);
+      if(!result.ok)return result;
+      if(building.archivePending===pending){
+        building.photos=result.items.map(photo=>photo.url);
+        building.photo_categories=result.items.map(photo=>photo.category);
+        building.photo_items=result.items;
+      }
+    }
     return {ok:true};
-  }catch(err){
-    console.error("Supabase passport save error",err);
-    showCloudStatus("CLOUD ERROR · LOCAL COPY KEPT");
-    return {ok:false,reason:"cloud_error",error:err};
+  }catch(error){
+    console.warn("Archive cloud save failed",error);
+    return {ok:false,reason:"cloud_error",error};
   }
 }
 window.syncBuildingToCloud=syncBuildingToCloud;
 async function syncAllToCloud(){
-  if(!adminUser)return {ok:false,reason:"admin_required"};
+  if(archiveRole!=="admin"||recoveryActive)return {ok:false,reason:"admin_required"};
   try{
     // Full sync is an explicit maintenance/bootstrap action. Passport editing
     // still uses syncBuildingToCloud() so one edit never uploads the archive.
     cloudReady=true;
     const recoverySnapshot=await supabaseClient.rpc("create_archive_recovery_snapshot",{p_reason:"before-full-cloud-sync"});
     if(recoverySnapshot.error)throw new Error("Safety snapshot failed; full cloud sync was stopped before changing data: "+recoverySnapshot.error.message);
-    for(const building of db){
-      const result=await syncBuildingToCloud(building);
-      if(!result.ok)throw result.error||new Error(result.reason||"Cloud sync failed");
-    }
+    const count=await supabaseClient.from("buildings").select("id",{count:"exact",head:true});
+    if(count.error||count.count!==0)throw count.error||new Error("The cloud archive is no longer empty");
+    const rows=db.map(toCloudRow);
+    const result=await supabaseClient.from("buildings").insert(rows);
+    if(result.error)throw result.error;
+    await loadCloud();
     // Explicit IDs are allowed for the BY DEFAULT identity column. Repair the
     // sequence afterward so future newly-created objects receive fresh IDs.
     const seqResult=await supabaseClient.rpc("repair_buildings_sequence");
@@ -2055,182 +2035,67 @@ async function syncAllToCloud(){
     return {ok:false,reason:"cloud_error",error:err};
   }
 }
-async function bootstrapCloudIfEmpty(){
-  if(!adminUser)return {ok:false,reason:"admin_required"};
-  try{
-    const {count,error}=await supabaseClient.from("buildings").select("id",{count:"exact",head:true});
-    if(error)throw error;
-    cloudReady=true;
-
-    // IMPORTANT: if the browser has unsynced edits, those edits are the
-    // source of truth and must be published even when the cloud already
-    // contains records. Previously this branch returned early and silently
-    // abandoned local changes.
-    const localArchiveDirty=localStorage.getItem("dk_archive_dirty_v1")==="1";
-    const localSettingsDirty=localStorage.getItem("dk_settings_dirty_v1")==="1";
-    const localWorkspaceDirty=localStorage.getItem("dk_workspace_dirty_v1")==="1";
-
-    if(Number(count||0)===0){
-      const result=await syncAllToCloud();
-      if(!result.ok)return result;
-    }else{
-      const result=await syncDirtyArchiveToCloud();
-      if(!result.ok)return result;
-    }
-
-    if(localSettingsDirty || localWorkspaceDirty || Number(count||0)===0){
-      const settingsResult=await saveCloudSettings();
-      if(!settingsResult.ok)return settingsResult;
-    }
-
-    const freshCount=Number(count||0)>0 ? Number(count) : db.length;
-    cloudKnownIds=new Set(db.filter(x=>x.id).map(x=>Number(x.id)));
-    return {ok:true,already:Number(count||0)>0,count:freshCount};
-  }catch(err){
-    console.error("Cloud bootstrap failed",err);
-    cloudReady=false;
-    showCloudStatus("CLOUD ERROR · LOCAL COPY KEPT");
-    return {ok:false,reason:"cloud_bootstrap_error",error:err};
-  }
+function refreshArchiveSyncButton(){
+  const button=document.getElementById("retryArchiveSync");
+  button.hidden=!adminUser||recoveryActive||!db.some(building=>building.archivePending);
 }
+document.getElementById("retryArchiveSync").onclick=retryArchiveSync;
 function showCloudStatus(text){
   let el=document.getElementById("cloudStatus");
   if(!el)return;
   el.textContent=text;
+  refreshArchiveSyncButton();
   el.className="cloud-status "+(text.startsWith("CLOUD SAVED")||text.startsWith("CLOUD ·")?"ok":"error");
 }
-function recoverLocalPassportBackup(){
-  try{
-    const current=JSON.parse(localStorage.getItem("dk_archive_v9")||"null");
-    const backup=JSON.parse(localStorage.getItem("dk_passport_backup_v2")||"null");
-    if(!Array.isArray(backup)||!backup.length)return false;
-    const currentCount=Array.isArray(current)?current.length:0;
-    const initialCount=typeof INITIAL_DATA!=="undefined"?INITIAL_DATA.length:96;
-    // Prefer the explicit passport backup when the active archive is missing,
-    // reset to the initial dataset, or is clearly smaller than the backup.
-    if(!Array.isArray(current) || currentCount===0 || (currentCount<=initialCount && backup.length>currentCount)){
-      dkSaveArchiveSafe(backup,true).catch(e=>console.warn("Passport backup migration failed:",e));
-      localStorage.setItem("dk_archive_dirty_v1","1");
-      localStorage.setItem("dk_passport_recovery_v1",new Date().toISOString());
-      db=backup;window.db=db;
-      return true;
-    }
-  }catch(e){console.warn("Local passport recovery failed:",e);}
-  return false;
-}
-async function loadCloud(){
-  // IndexedDB/cloud are preferred over compact localStorage; never write a compact fallback back over the full archive here.
-  showCloudStatus("CONNECTING…");
-  const {data,error}=supabaseClient
-    ? await supabaseClient.from("buildings").select("*").order("id",{ascending:true})
-    : {error:new Error("Cloud client unavailable")};
-  if(error){
-    console.error(error);
-    cloudReady=false;
-    db=await dkLoadArchiveSafe()||INITIAL_DATA.map((x,i)=>({...x,id:x.id||i+1,photos:x.photos||[],source:x.source||"",updated:x.updated||""}));window.db=db;
-    showCloudStatus("OFFLINE / LOCAL");
-    render();
-    return;
+function loadCloud(){
+  if(!cloudArchiveLoading){
+    cloudArchiveLoading=readCloudArchive().finally(()=>{cloudArchiveLoading=null;});
   }
-  const localArchiveDirty=localStorage.getItem("dk_archive_dirty_v1")==="1";
-  const dirtyArchiveIds=getDirtyArchiveIds();
-  let cloudRows=(data||[]).map(fromCloudRow);
-  if(localArchiveDirty && dirtyArchiveIds.length){
-    const local=await dkLoadArchiveSafe();
-    if(Array.isArray(local) && local.length){
-      // These seven objects were accidentally reverted in a recorded batch.
-      // Merge only the recovered fields from the repaired cloud records so
-      // any unrelated local edits remain intact.
-      const recoveredIds=new Set(["25","26","27","29","36","42","48"]);
-      const cloudRowsWithPhotos=await loadCloudPhotos(cloudRows);
-      // A stale local archive may contain fewer objects than the cloud.
-      // Preserve all local edits, but append cloud records missing locally.
-      const localIdsForMerge=new Set(local.map(x=>String(x.id??x.no??"")));
-      cloudRowsWithPhotos.forEach(c=>{
-        const id=String(c.id??c.no??"");
-        if(id && !localIdsForMerge.has(id)){
-          local.push(c);
-          localIdsForMerge.add(id);
-        }
-      });
-      const cloudPhotoById=new Map(cloudRowsWithPhotos.filter(x=>Array.isArray(x.photos)&&x.photos.length).map(x=>[String(x.id),x]));
-      const cloudFixRows=cloudRowsWithPhotos.filter(x=>recoveredIds.has(String(x.id)));
-      const cloudFixById=new Map(cloudFixRows.map(x=>[String(x.id),x]));
-      const localDirty=new Set(getDirtyArchiveIds());
-      let recoveryApplied=false;
-      local.forEach(b=>{
-        const id=String(b.id??b.no??"");
-        // Restore cloud-backed photos for every object without replacing its other passport fields.
-        const cloudPhoto=cloudPhotoById.get(id);
-        if(cloudPhoto){
-          const localPhotos=Array.isArray(b.photos)?b.photos:[];
-          const unsyncedLocalPhotos=localPhotos.filter(u=>typeof u==="string"&&u.startsWith("data:"));
-          b.photos=[...cloudPhoto.photos,...unsyncedLocalPhotos];
-          b.photo_categories=[...(cloudPhoto.photo_categories||[]),...unsyncedLocalPhotos.map(()=> "EXTERIOR")];
-        }
-        if(!recoveredIds.has(id))return;
-        const c=cloudFixById.get(id);
-        if(!c)return;
-        b.visit_status=c.visit_status;
-        b.visit_date=c.visit_date||"";
-        b.maps=c.maps||b.maps||"";
-        if(id==="36" && c.architect)b.architect=c.architect;
-        // Fill data that was erased; keep any newer non-empty local research.
-        const supplement=["usage","history","composition","materials","structure","facade_features","changes","fieldwork","discoveries","proposal","sources","ownership","score_structure","score_facade","score_interior","score_function","score_site","selection","passportFields"];
-        b.extra_data={...(b.extra_data||{})};
-        supplement.forEach(k=>{
-          const oldValue=b.extra_data[k],cloudValue=c.extra_data?.[k] ?? c[k];
-          const oldEmpty=oldValue==null || oldValue==="" || (Array.isArray(oldValue)&&oldValue.length===0);
-          const cloudFilled=cloudValue!=null && cloudValue!=="" && !(Array.isArray(cloudValue)&&cloudValue.length===0);
-          if(oldEmpty&&cloudFilled)b.extra_data[k]=cloudValue;
-          if((b[k]==null||b[k]==="")&&cloudValue!=null&&cloudValue!=="")b[k]=cloudValue;
-        });
-        if(Array.isArray(c.photos)&&c.photos.length){b.photos=c.photos;b.photo_categories=c.photo_categories||b.photo_categories||[];}
-        localDirty.delete(id);
-        recoveryApplied=true;
-      });
-      if(recoveryApplied){
-        db=local;window.db=db;
-        cloudKnownIds=new Set(cloudRows.map(x=>Number(x.id)).filter(Boolean));
-        if(localDirty.size){
-          localStorage.setItem(DK_DIRTY_IDS_KEY,JSON.stringify([...localDirty]));
-          localStorage.setItem("dk_archive_dirty_v1","1");
-        }else{
-          localStorage.removeItem(DK_DIRTY_IDS_KEY);
-          localStorage.removeItem("dk_archive_dirty_v1");
-        }
-        await dkSaveArchiveSafe(db,false,false);
-        cloudReady=true;
-        showCloudStatus(localDirty.size?"LOCAL CHANGES · CLOUD SYNC PENDING":"CLOUD · "+db.length+" OBJECTS");
-        render();
-        return;
-      }
-      db=local;window.db=db;
-      // Persist the cloud/local merge even when no special field recovery was needed.
-      // This prevents the next refresh from reopening the older, shorter local archive.
-      try{await dkSaveArchiveSafe(db,false,false);}catch(saveError){console.warn("Merged archive could not refresh local backup:",saveError);}
-      cloudKnownIds=new Set(cloudRows.map(x=>Number(x.id)).filter(Boolean));
-      cloudReady=true;
-      showCloudStatus("LOCAL CHANGES · CLOUD SYNC PENDING");
+  return cloudArchiveLoading;
+}
+async function readCloudArchive(){
+  try{
+    const restored=await dkReadRecords("recovery");
+    if(restored?.active){
+      recoveryActive=true;
+      cloudReady=false;
+      const archive=hydrateArchiveRecovery(restored);
+      db=archive.buildings;
+      window.db=db;
+      window.recoveryFieldwork=archive.fieldwork;
+      showCloudStatus("RECOVERY PREVIEW · LOCAL COPY");
+      window.renderRecoveryActions?.();
       render();
       return;
     }
-  }
-  if(cloudRows.length){
-    cloudRows=await loadCloudPhotos(cloudRows);
-    db=cloudRows;window.db=db;
-    cloudKnownIds=new Set(db.map(x=>Number(x.id)).filter(Boolean));
-    await dkSaveArchiveSafe(db,false);
-    localStorage.removeItem("dk_archive_dirty_v1");
-    cloudReady=true;
-    await loadCloudSettings();
-    showCloudStatus("CLOUD · "+db.length+" OBJECTS");
-  }else{
+  }catch(error){console.warn("Recovery preview could not be read",error);}
+  showCloudStatus("CONNECTING…");
+  const local=await dkLoadArchiveSafe();
+  const {data,error}=supabaseClient
+    ? await supabaseClient.from("buildings").select("*").order("id",{ascending:true})
+    : {error:new Error("Cloud client unavailable")};
+  if(error||!data?.length){
     cloudReady=false;
-    db=await dkLoadArchiveSafe()||INITIAL_DATA.map((x,i)=>({...x,id:x.id||i+1,photos:x.photos||[],source:x.source||"",updated:x.updated||""}));window.db=db;
-    showCloudStatus("CLOUD EMPTY / LOCAL 96");
+    db=local.length?local:INITIAL_DATA.map((x,i)=>({...x,id:x.id||i+1,photos:Array.isArray(x.photos)?x.photos:[]}));
+    window.db=db;
+    showCloudStatus(error?"OFFLINE / LOCAL":"CLOUD ARCHIVE EMPTY · LOCAL COPY");
+    render();
+    return;
   }
+  const cloudRows=await loadCloudPhotos(data.map(fromCloudRow));
+  const pendingRows=local.filter(building=>building.archivePending);
+  const pendingById=new Map(pendingRows.filter(building=>building.id).map(building=>[String(building.id),building]));
+  cloudKnownIds=new Set(cloudRows.map(building=>Number(building.id)));
+  db=cloudRows.map(building=>pendingById.get(String(building.id))||building);
+  db.push(...pendingRows.filter(building=>!cloudKnownIds.has(Number(building.id))));
+  window.db=db;
+  cloudReady=true;
+  await dkSaveArchiveSafe(db);
+  updateLegacyDirtyIds();
+  await loadCloudSettings();
+  showCloudStatus(pendingRows.length?"LOCAL CHANGES · NOT SYNCED":"CLOUD · "+db.length+" OBJECTS");
   render();
+  scheduleCloudSync();
 }
 async function loadCloudSettings(){
   const {data,error}=await supabaseClient.from("settings").select("key,value");
@@ -2269,7 +2134,7 @@ async function loadCloudSettings(){
   if(typeof renderArticle==="function")renderArticle();
 }
 async function saveCloudSettings(){
-  if(!cloudReady||!adminUser)return {ok:false,reason:"not_ready"};
+  if(!cloudReady||archiveRole!=="admin"||recoveryActive)return {ok:false,reason:"not_ready"};
   const workspace={sitePages,caseIds,researchLog,articleBlocks,discoveries};
   const rows=[
     {key:"interface",value:{
@@ -2308,8 +2173,8 @@ async function deleteBuildingFromCloud(id){
     alert("The object was not deleted from the cloud because a safety snapshot could not be created. Please check the connection and try again.");
     return {ok:false,reason:"snapshot_failed",error:snapshot.error};
   }
-  const {error}=await supabaseClient.from("buildings").delete().eq("id",id);
-  if(error){console.error(error);showCloudStatus("CLOUD ERROR");return {ok:false,reason:"delete_failed",error};}
+  const {data,error}=await supabaseClient.from("buildings").delete().eq("id",id).select("id").maybeSingle();
+  if(error||!data){showCloudStatus("DELETION WAS NOT CONFIRMED");return {ok:false,reason:"delete_failed",error};}
   cloudKnownIds.delete(Number(id));
   return {ok:true};
 }
@@ -2327,152 +2192,7 @@ async function bootCloud(){
   }
   // Do not let a successful settings save mask a failed archive load.
   // Workspace settings may be saved only after the archive connection is ready.
-  if(adminUser && cloudReady) await saveCloudSettings();
   renderFieldwork();
-}
-function fill(){let r=document.getElementById("region"),c=document.getElementById("condition"),rv=r.value,cv=c.value,rs=[...new Set(db.map(x=>x.region).filter(Boolean))].sort(),cs=[...new Set(db.map(x=>x.condition).filter(Boolean))].sort();r.innerHTML='<option value="">ALL MARZES</option>'+rs.map(x=>`<option>${esc(x)}</option>`).join("");c.innerHTML='<option value="">ALL CONDITIONS</option>'+cs.map(x=>`<option>${esc(x)}</option>`).join("");r.value=rv;c.value=cv;}
-let catalogStatusFilter="";
-function filtered(){let q=document.getElementById("search").value.trim().toLowerCase(),r=document.getElementById("region").value,c=document.getElementById("condition").value,u=document.getElementById("usage").value,sort=document.getElementById("catalogSort")?.value||"default";let out=db.filter(x=>(!q||[x.name,x.settlement,x.community,x.architect_style,x.region].join(" ").toLowerCase().includes(q))&&(!r||x.region===r)&&(!c||x.condition===c)&&(!u||x.usage===u)&&(!catalogStatusFilter||String(x.visit_status||"not_visited").toLowerCase()===catalogStatusFilter));if(sort!=="default"){out=out.slice().sort((a,b)=>{if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""),"hy");if(sort==="region")return String(a.region||"").localeCompare(String(b.region||""),"hy");let ay=parseInt(a.year)||0,by=parseInt(b.year)||0;return sort==="year-new"?by-ay:ay-by;});}return out;}
-function renderStats(){document.getElementById("statObjects").textContent=db.length;document.getElementById("statSettlements").textContent=new Set(db.map(x=>x.settlement).filter(Boolean)).size;document.getElementById("statRegions").textContent=new Set(db.map(x=>x.region).filter(Boolean)).size;let abandoned=db.length?db.filter(x=>/լք|abandon/i.test(x.condition||"")).length/db.length*100:0;document.getElementById("statAbandoned").textContent=Math.round(abandoned)+"%";}
-const PAGE_SIZE=12;
-let catalogPage=1;
-function setCatalogView(v){settings.view=v;catalogPage=1;localStorage.setItem("dk_settings_v9",JSON.stringify(settings));applyInterface();render();}
-function renderPagination(total){
-  const pag=document.getElementById("pagination"), summary=document.getElementById("pageSummary");
-  const pages=Math.max(1,Math.ceil(total/PAGE_SIZE)); catalogPage=Math.min(catalogPage,pages);
-  const from=total?((catalogPage-1)*PAGE_SIZE)+1:0, to=Math.min(total,catalogPage*PAGE_SIZE);
-  if(summary)summary.textContent=`SHOWING ${from}–${to} OF ${total}`;
-  if(!pag)return;
-  if(pages<=1){pag.innerHTML="";return;}
-  let nums=[];
-  const add=n=>{if(!nums.includes(n))nums.push(n)};
-  add(1); add(pages); for(let n=catalogPage-2;n<=catalogPage+2;n++)if(n>1&&n<pages)add(n); nums.sort((a,b)=>a-b);
-  let html=`<button ${catalogPage===1?"disabled":""} data-page="${catalogPage-1}">← PREVIOUS</button><div class="page-buttons">`;
-  let prev=0; nums.forEach(n=>{if(prev&&n-prev>1)html+='<span style="padding:8px 4px;color:var(--muted)">…</span>';html+=`<button class="${n===catalogPage?"active":""}" data-page="${n}">${n}</button>`;prev=n;});
-  html+=`</div><button ${catalogPage===pages?"disabled":""} data-page="${catalogPage+1}">NEXT →</button>`; pag.innerHTML=html;
-  pag.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{if(b.disabled)return;catalogPage=+b.dataset.page;render();document.getElementById("catalog").scrollIntoView({behavior:"smooth",block:"start"});});
-}
-function render(){
-  db.forEach(x=>{if(!x.usage&&x.used){const v=String(x.used).toLowerCase();x.usage=(v.includes("մասն")||v.includes("partial"))?"partially_used":(v.includes("այո")||v.includes("yes")||v.includes("used"))?"used":"";}});
-  fill();renderStats();window.refreshAboutStats?.();let list=filtered();document.getElementById("count").textContent=list.length+" objects";
-  let box=document.getElementById("cards");box.className="cards "+(settings.view==="list"?"list-view":settings.view==="compact"?"compact-view":"");box.innerHTML="";
-  let pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));catalogPage=Math.min(catalogPage,pages);let pageList=list.slice((catalogPage-1)*PAGE_SIZE,catalogPage*PAGE_SIZE);
-  if(!pageList.length)box.innerHTML='<div class="catalog-empty" role="status">No cultural houses match these filters.</div>';
-  pageList.forEach(x=>{let i=db.indexOf(x),has=!!buildingPoint(x);let e=document.createElement("article");e.className="card";let status=String(x.visit_status||"not_visited").toLowerCase(),statusText=status==="visited"?"● VISITED":status==="planned"?"◐ PLANNED":status==="researched"?"◆ RESEARCHED":"○ NOT VISITED";e.innerHTML=`<div class="card-status ${status}">${statusText}</div><div class="thumb">${(x.photos&&x.photos.length)?`<img src="${x.photos[0]}" alt="${esc(x.name)}">`:(x._photo?`<img src="${x._photo}" alt="${esc(x.name)}">`:"IMAGE / NOT ADDED")}</div><div class="cardinfo"><div><div class="name">${esc(x.name)}</div><div class="place">${esc(x.region)} · ${esc(x.settlement)}</div></div><div class="no">${String(i+1).padStart(2,"0")}</div></div><div class="tagline">${esc(x.condition||"CONDITION UNKNOWN")} · ${esc(x.year||"YEAR UNKNOWN")}</div><div class="cardmap"><button class="maplink" data-open="${i}">OPEN OBJECT →</button><button class="maplink ${has?"ready":""}" data-map="${i}">${has?"VIEW ON MAP":"＋ ADD TO MAP"}</button></div>`;e.querySelector("[data-open]").onclick=ev=>{ev.stopPropagation();details(i)};e.querySelector("[data-map]").onclick=ev=>{ev.stopPropagation();if(has)openBuildingMap(x);else attachToMap(i)};e.onclick=()=>details(i);box.appendChild(e)});
-  renderPagination(list.length);updateMarkers();renderFieldwork();renderData();
-  if(window.renderRoutes)window.renderRoutes();
-  if(window.renderSupport)window.renderSupport();
-  if(window.renderSelection)window.renderSelection();
-}
-function renderFieldwork(){ window.refreshFieldwork?.(); }
-function toggleRoute(i){routeIds=routeIds.includes(i)?routeIds.filter(x=>x!==i):[...routeIds,i];localStorage.setItem("dk_route_v10",JSON.stringify(routeIds));renderFieldwork();}
-function renderRoute(){
-  let box=document.getElementById("routeItems"); if(!routeIds.length){box.innerHTML='<div class="small">Select buildings below to create a route.</div>';return;}
-  box.innerHTML=routeIds.map((i,n)=>{let x=db[i];return `<div class="route-item"><span>${n+1}. ${esc(x.name)}<small style="display:block;color:var(--muted)">${esc(x.settlement)}</small></span><button data-remove-route="${i}">×</button></div>`}).join("");
-  box.querySelectorAll("[data-remove-route]").forEach(b=>b.onclick=()=>toggleRoute(+b.dataset.removeRoute));
-}
-function barChart(elId,obj){
-  let el=document.getElementById(elId), vals=Object.entries(obj).sort((a,b)=>b[1]-a[1]);let max=Math.max(1,...vals.map(x=>x[1]));
-  el.innerHTML=vals.map(([k,v])=>`<div class="barrow"><span>${esc(k||"Unknown")}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join("");
-}
-function renderData(){
-  const regions=Object.create(null),conds=Object.create(null),periods=Object.create(null);
-  let visited=0;
-  db.forEach(x=>{
-    let r=x.region||"Unknown",c=x.condition||"Unknown";
-    regions[r]=(regions[r]||0)+1;conds[c]=(conds[c]||0)+1;
-    if(String(x.visit_status||"").toLowerCase()==="visited")visited++;
-    let y=parseInt(x.year);let p=!y?"Unknown":y<1950?"Before 1950":y<1970?"1950–1969":y<1990?"1970–1989":"1990+";periods[p]=(periods[p]||0)+1;
-  });
-  barChart("regionChart",regions);barChart("conditionChart",conds);barChart("periodChart",periods);
-  window.refreshDataLabels?.();
-
-  const setText=(id,v)=>{let el=document.getElementById(id);if(el)el.textContent=v};
-  setText("dataTotal",db.length);
-  setText("dataRegions",Object.keys(regions).filter(x=>x&&x!=="Unknown").length);
-  setText("dataVisited",visited);
-  setText("dataRemaining",Math.max(0,db.length-visited));
-
-  const sourceEl=document.getElementById("sourceList");
-  if(sourceEl){const sources=Object.create(null);db.forEach(x=>{if(x.source)sources[x.source]=(sources[x.source]||0)+1});sourceEl.innerHTML=Object.keys(sources).length?'<div class="small" style="margin-top:28px">INFORMATION SOURCES</div>'+Object.entries(sources).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="source-row"><b>${esc(k)}</b><span>${v} objects</span></div>`).join(""):"";}
-}
-function renderDataTable(){
-  const body=document.getElementById("dataTableBody");if(!body)return;
-  const q=(document.getElementById("dataSearch")?.value||"").trim().toLowerCase();
-  const region=document.getElementById("dataRegionFilter")?.value||"";
-  const condition=document.getElementById("dataConditionFilter")?.value||"";
-  const usage=document.getElementById("dataUsageFilter")?.value||"";
-  const rows=db.filter(x=>{
-    const text=[x.name,x.region,x.settlement,x.year,x.condition,usageLabel(x.usage)].join(" ").toLowerCase();
-    return (!q||text.includes(q))&&(!region||x.region===region)&&(!condition||x.condition===condition)&&(!usage||usageLabel(x.usage)===usage);
-  });
-  body.innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td class="data-table-name">${esc(x.name||"Unnamed object")}</td><td>${esc(x.region||"—")}</td><td>${esc(x.year||"—")}</td><td>${esc(x.condition||"—")}</td><td>${esc(usageLabel(x.usage)||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="data-empty">NO OBJECTS FOUND</td></tr>';
-  const count=document.getElementById("dataResultCount");if(count)count.textContent=`${rows.length} OBJECT${rows.length===1?"":"S"}`;
-}
-function coordinateNumber(value){
-  const text=String(value??"").trim();
-  const number=Number(text.replace(",","."));
-  return text&&Number.isFinite(number)?number:null;
-}
-function coordsFromMap(x){const raw=String(x?.maps||x?.google_maps_url||x?.map_url||'').trim();if(!raw)return null;const decoded=(()=>{try{return decodeURIComponent(raw.replace(/\+/g,'%20'))}catch(e){return raw}})();const patterns=[/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i,/[?&](?:q|query|ll|center|destination)=(-?\d+(?:\.\d+)?)(?:%2C|,|%2c|\s)+(-?\d+(?:\.\d+)?)/i,/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i,/!2d(-?\d+(?:\.\d+)?)!3d(-?\d+(?:\.\d+)?)/i];for(let i=0;i<patterns.length;i++){const m=decoded.match(patterns[i]);if(!m)continue;const lat=i===3?+m[2]:+m[1],lng=i===3?+m[1]:+m[2];if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!(lat===0&&lng===0))return{lat,lng};}return null;}
-function buildingPoint(building){
-  if(!building)return null;
-  const lat=coordinateNumber(building.lat??building.latitude);
-  const lng=coordinateNumber(building.lng??building.longitude??building.lon);
-  if(lat!==null&&lng!==null&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat!==0||lng!==0))return {...building,lat,lng};
-  const point=coordsFromMap(building);
-  return point?{...building,...point}:null;
-}
-function openBuildingMap(building){
-  const point=buildingPoint(building);
-  if(!map||!point){
-    const link=externalHttpUrl(building.maps);
-    if(link){window.open(link,"_blank","noopener");return;}
-    alert(map?"No map location has been recorded for this cultural house.":"The map is unavailable.");
-    return;
-  }
-  document.getElementById("map-section").scrollIntoView({behavior:"smooth"});
-  map.invalidateSize();
-  map.setView([point.lat,point.lng],Math.max(map.getZoom(),12));
-  const marker=layer.getLayers().find(item=>item.archiveBuilding===building)||createArchiveMarker(building,point);
-  marker.openPopup();
-}
-function attachToMap(i){if(!map)return;pendingMapIndex=i;document.getElementById("map-section").scrollIntoView({behavior:"smooth"});addingPoint=true;document.getElementById("addPointBtn").textContent="CLICK ON MAP…";document.getElementById("map").style.cursor="crosshair";setTimeout(()=>map.invalidateSize(),400);}
-function markerStyle(x){let c=settings.marker==="same"?"#555":sc(x.visit_status);return{color:c};}
-function markerIcon(x){
-  let c=settings.marker==="same"?"#555":sc(x.visit_status);
-  let shape=settings.icon||"pin";
-  let symbol=shape==="symbol"?"⌂":"";
-  return L.divIcon({className:"",html:`<div class="icon-marker ${shape}" style="color:${c};border-color:${c}"><span>${symbol}</span></div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]});
-}
-function createArchiveMarker(building,point){
-  const marker=L.marker([point.lat,point.lng],{icon:markerIcon(building),draggable:true}).addTo(layer);
-  marker.archiveBuilding=building;
-  marker.bindTooltip(esc(building.name),{direction:"top",offset:[0,-8]});
-  const popup=document.createElement("div");
-  popup.innerHTML=`<b>${esc(building.name)}</b><br>${esc(building.settlement||"")}<br><small>${sl(building.visit_status)}</small><br><button type="button">OPEN PASSPORT</button><button type="button">EDIT</button>`;
-  const [open,edit]=popup.querySelectorAll("button");
-  open.onclick=()=>{const index=db.indexOf(building);if(index>=0)details(index);};
-  edit.onclick=()=>{const index=db.indexOf(building);if(index>=0)editor(index);};
-  marker.bindPopup(popup);
-  marker.on("dragend",event=>saveMapPosition(building,event.target.getLatLng()));
-  return marker;
-}
-function updateMarkers(){
-  if(!layer)return;
-  layer.clearLayers();
-  filtered().forEach(building=>{
-    if(mapStatus&&String(building.visit_status||"not_visited").toLowerCase()!==mapStatus)return;
-    const point=buildingPoint(building);
-    if(point)createArchiveMarker(building,point);
-  });
-}
-function saveMapPosition(building,position){
-  building.lat=position.lat.toFixed(6);
-  building.lng=position.lng.toFixed(6);
-  building.maps="https://www.google.com/maps?q="+building.lat+","+building.lng;
-  markArchiveDirty(building.id);
-  persist();
 }
 const DK_SELECTION_CRITERIA=[["architectural","Ճարտարապետական արժեք",7],["architect","Հեղինակ / ճարտարապետի ճանաչվածություն",4],["historical","Պատմամշակութային նշանակություն",6],["artistic","Գեղարվեստամշակութային արժեք",5],["unique","Ճարտարապետական և հատակագծային յուրահատկություն",5],["typology","Տիպաբանական ներկայացուցչականություն",4],["functional","Գործառութային վիճակ",5],["modernization","Արդիականացման անհրաժեշտություն",7],["physical","Շենքի ֆիզիկական վիճակ",6],["adaptation","Հարմարեցման ներուժ",6],["social","Սոցիալական նշանակություն",5],["local","Տեղական նշանակություն բնակավայրի համար",6],["geographic","Աշխարհագրական ներկայացուցչականություն",4],["border","Սահմանամերձ դիրք",5],["urbanism","Քաղաքաշինական նշանակություն",4],["context","Կապը պատմամշակութային համատեքստի հետ",4],["territory","Հարակից տարածքի զարգացման ներուժ",4],["tourism","Զբոսաշրջային ներուժ",4],["identity","Տեղական ինքնության պահպանման և ուժեղացման ներուժ",5],["research","Հետազոտական հասանելիություն",4]];
 const DK_SELECTION_FLAGS=[["border","Սահմանամերձ"],["famousArchitect","Ճանաչված ճարտարապետ"],["urban","Քաղաքային"],["rural","Գյուղական"],["mountain","Լեռնային / հեռավոր"],["abandoned","Լքված / չգործող"],["needsModern","Արդիականացման կարիք"],["heritage","Պատմամշակութային նշանակություն"],["unique","Յուրահատուկ ճարտարապետություն / հատակագիծ"],["art","Գեղարվեստամշակութային արժեք"]];
@@ -2492,6 +2212,7 @@ function readEditorPassportFields(){return Array.from(document.querySelectorAll(
 function addEditorPassportField(){const wrap=document.getElementById("passportCustomFields");if(!wrap)return;const empty=document.getElementById("passportCustomEmpty");if(empty)empty.remove();wrap.insertAdjacentHTML("beforeend","<div class='passport-custom-row' data-passport-custom-row><div class='field'><label>Դաշտի անվանում</label><input data-passport-custom-label value='Նոր դաշտ'></div><div class='field'><label>Արժեք / նկարագրություն</label><textarea data-passport-custom-value></textarea></div><button type='button' class='btn passport-custom-delete' data-delete-passport-field>ՋՆՋԵԼ</button></div>");wrap.querySelector("[data-passport-custom-row]:last-child [data-passport-custom-label]")?.focus();}
 document.addEventListener("click",e=>{if(e.target.closest?.("#addPassportCustomField")){addEditorPassportField();return;}const del=e.target.closest?.("[data-delete-passport-field]");if(del){del.closest("[data-passport-custom-row]")?.remove();const wrap=document.getElementById("passportCustomFields");if(wrap&&!wrap.querySelector("[data-passport-custom-row]"))wrap.innerHTML="<div class='passport-custom-empty' id='passportCustomEmpty'>Լրացուցիչ դաշտեր դեռ ավելացված չեն։</div>";}});
 function editor(i=-1,coords=null,section=null){
+  if(recoveryActive){alert("Leave recovery preview to edit the archive.");return;}
   editing=i;newPhoto=null;let x=i<0?{name:"New building",visit_status:"not_visited",lat:coords?coords.lat.toFixed(6):"",lng:coords?coords.lng.toFixed(6):"",photos:[]}:db[i];
   document.getElementById("editorTitle").textContent=i<0?"Add Building":"Edit Building Passport";
   if(document.getElementById("caseToggle"))document.getElementById("caseToggle").checked=i>=0&&caseIds.includes(String(db[i].id||db[i].no));
@@ -2506,6 +2227,7 @@ function editor(i=-1,coords=null,section=null){
   renderPhotoManager();renderEditorSelection(x);renderEditorPassportFields(x);
   document.getElementById("f_photo").value="";document.getElementById("f_source").value=x.source||"";document.getElementById("f_updated").value=x.updated||"";
   show("editorOverlay");
+  window.restorePassportDraft?.();
   if(section){
     setTimeout(()=>{
       const target=document.getElementById(section);
@@ -2514,61 +2236,44 @@ function editor(i=-1,coords=null,section=null){
   }
 }
 async function saveEdit(){
-  let old=editing>=0?db[editing]:{};
+  const button=document.getElementById("saveBtn");
+  if(button.disabled||recoveryActive)return;
+  const old=editing>=0?db[editing]:{};
+  if(!old)return;
   let x={
     name:f("name"),region:f("region"),community:f("community"),settlement:f("settlement"),address:f("address"),visit_status:f("visit"),visit_date:f("visitdate"),year:f("year"),condition:f("condition"),usage:f("usage"),architect:f("architect"),architect_style:f("architect_style"),original_function:f("original"),current_use:f("current"),ownership:f("ownership"),heritage:f("heritage"),lat:f("lat"),lng:f("lng"),maps:f("maps"),notes:f("notes"),source:document.getElementById("f_source").value.trim(),updated:document.getElementById("f_updated").value,
     history:f("history"),composition:f("composition"),materials:f("materials"),structure:f("structure"),facade_features:f("facade_features"),changes:f("changes"),score_structure:f("score_structure"),score_facade:f("score_facade"),score_interior:f("score_interior"),score_function:f("score_function"),score_site:f("score_site"),sources:f("sources"),fieldwork:f("fieldwork"),discoveries:f("discoveries"),proposal:f("proposal"),photos:(window.editPhotoItems||[]).map(p=>p.url),photo_categories:(window.editPhotoItems||[]).map(p=>p.category||"EXTERIOR"),id:old.id,extra_data:old.extra_data||{}
   };
   x.extra_data={...(old.extra_data||{}),selection:readEditorSelection(),passportFields:readEditorPassportFields()};
-  if(editing<0)db.push(x);else db[editing]={...old,...x};
-  const savedIndex=editing<0?db.length-1:editing;
-  markArchiveDirty(db[savedIndex]?.id);
-  const wasObject=document.getElementById("objectOverlay").style.display==="block";
-  const saveButton=document.getElementById("saveBtn");
-  const oldSaveText=saveButton?saveButton.textContent:"";
-  if(saveButton){saveButton.disabled=true;saveButton.textContent="SAVING…";}
-  let localSaved=false,cloudSaved=false;
+  const coordinates=validateCoordinatePair(x.lat,x.lng);
+  if(coordinates.error){alert(coordinates.error);return;}
+  if(coordinates.point)Object.assign(x,coordinates.point);
+  const key=passportDraftKey();
+  window.discardPassportDraftTimer?.();
+  const index=editing<0?db.length:editing;
+  const previous=db[index];
+  const building={...old,...x};
+  const photos=window.editPhotoItemsChanged
+    ? {items:structuredClone(window.editPhotoItems||[]),removed:[...(window.editPhotoRemovedUrls||[])]}
+    : null;
+  const wasObject=passportOverlay.style.display==="block";
+  button.disabled=true;
+  button.textContent="SAVING…";
   try{
-    // LOCAL SAVE FIRST — require the full IndexedDB archive, not just the compact localStorage index.
-    const localResult=await dkSaveArchiveSafe(db,true);
-    localSaved=!!localResult.ok&&!!localResult.indexedOk;
-    if(!localResult.ok)console.warn("Local archive could not be saved safely:",localResult.error||localResult);
-  }catch(err){
-    console.error("Safe local passport save failed:",err);
-  }
-
-  // A rendering problem must not undo the saved passport.
-  try{
-    render();
-  }catch(renderError){
-    console.warn("Passport saved, but a secondary render step failed:",renderError);
-  }
-
-  // Cloud sync is secondary. If the cloud is empty, bootstrap it automatically.
-  if(adminUser){
-    try{
-      if(!cloudReady) await bootstrapCloudIfEmpty();
-      if(cloudReady){
-        const cloudResult=await syncBuildingToCloud(db[savedIndex],true);
-        if(!cloudResult.ok) console.warn("Cloud save failed; local copy kept.",cloudResult.error||cloudResult.reason);
-        else {cloudSaved=true;clearArchiveDirty(db[savedIndex]?.id);}
-      }
-    }catch(cloudError){
-      console.error("Cloud sync failed; local passport is safe.",cloudError);
-      showCloudStatus("CLOUD ERROR · LOCAL COPY KEPT");
+    markArchiveDirty(building,photos);
+    db[index]=building;
+    if(!await persist([building])){
+      if(previous)db[index]=previous;else db.pop();
+      return;
     }
+    await dkWriteRecords([],["draft:"+key]).catch(error=>console.warn("Draft cleanup failed",error));
+    close("editorOverlay");
+    if(wasObject)details(index);
+    await syncDirtyArchiveToCloud();
+  }finally{
+    button.disabled=false;
+    button.textContent="SAVE ALL CHANGES";
   }
-
-  if(!localSaved&&!cloudSaved){
-    showCloudStatus("SAVE NOT CONFIRMED");
-    alert("SAVE NOT CONFIRMED. Your full local archive and cloud copy were not confirmed. Keep this editor open and try again after checking your connection.");
-    if(saveButton){saveButton.disabled=false;saveButton.textContent=oldSaveText||"SAVE ALL CHANGES";}
-    return;
-  }
-  close("editorOverlay");
-  if(wasObject)details(savedIndex);
-  if(localSaved)showCloudStatus(adminUser&&cloudReady&&cloudSaved?"CLOUD SAVED · LOCAL COPY SAFE":localSaved?"LOCAL SAVED · CLOUD PENDING":"CLOUD SAVED");
-  if(saveButton){saveButton.disabled=false;saveButton.textContent=oldSaveText||"SAVE ALL CHANGES";}
 }
 function f(id){return document.getElementById("f_"+id).value.trim();}
 function usageLabel(v){return v==="used"?"🟢 USED":v==="partially_used"?"🟡 PARTIALLY USED":v==="unused"?"⚪ UNUSED":"—";}
@@ -2665,8 +2370,8 @@ function details(i,fromLocation=false){
     return String(value??"").trim()&&Number.isFinite(number)?Math.max(0,Math.min(100,number)):null;
   };
   const title=esc(x.name||"UNTITLED OBJECT"), region=val(x.region), settlement=val(x.settlement);
-  const mainPhoto=photos[0]?`<img class="object-main-photo" src="${photos[0]}" alt="${title}">`:`<div class="object-noimage">IMAGE / NOT ADDED</div>`;
-  const thumbs=Array.from({length:6},(_,n)=>photos[n]?`<img src="${photos[n]}" alt="Photo ${n+1}">`:`<div class="ph">IMAGE / NOT ADDED</div>`).join("");
+  const mainPhoto=photos[0]?`<img class="object-main-photo" src="${esc(photos[0])}" alt="${title}">`:`<div class="object-noimage">IMAGE / NOT ADDED</div>`;
+  const thumbs=Array.from({length:6},(_,n)=>photos[n]?`<img loading="lazy" decoding="async" src="${esc(photos[n])}" alt="Photo ${n+1}">`:`<div class="ph">IMAGE / NOT ADDED</div>`).join("");
   const point=buildingPoint(x),mapsLink=externalHttpUrl(x.maps);
   const rows=[["NAME",x.name],["SETTLEMENT",x.settlement],["COMMUNITY",x.community],["MARZ / REGION",x.region],["ADDRESS",x.address],["COORDINATES",point?`${point.lat}, ${point.lng}`:""],["CONSTRUCTION YEAR",x.year],["ARCHITECT",x.architect],["ORIGINAL FUNCTION",x.original_function||x.owner||"House of Culture"],["CURRENT FUNCTION",x.current_use],["USAGE / ИСПОЛЬЗОВАНИЕ",usageLabel(x.usage)],["OWNERSHIP",x.ownership],["STATUS",x.condition],["ARCHITECTURAL STYLE",x.architect_style],["PROTECTION STATUS",x.heritage]];
   const passport=rows.map(([k,v])=>`<div class="passport-row"><div class="k">${k}</div><div class="v">${k==="STATUS"&&v?`<span class="status-chip">${val(v)}</span>`:val(v)}</div></div>`).join("");
@@ -2756,7 +2461,7 @@ function renderPhotoManager(){
   const items=window.editPhotoItems||[];
   if(!items.length){gp.innerHTML='<div class="empty-block">NO PHOTOS ADDED YET</div>';return;}
   gp.innerHTML=items.map((p,n)=>`<div class="photo-manager-item">
-    <img src="${p.url}" alt="Photo ${n+1}">
+    <img src="${esc(p.url)}" alt="Photo ${n+1}">
     <select data-photo-category="${n}">
       ${["EXTERIOR","INTERIOR","DETAILS","HISTORICAL"].map(c=>`<option value="${c}" ${p.category===c?"selected":""}>${c}</option>`).join("")}
     </select>
@@ -2776,6 +2481,7 @@ function renderPhotoManager(){
     window.editPhotoItemsChanged=true;
     window.editPhotoItems.splice(n,1);
     renderPhotoManager();
+    window.queuePassportDraft?.();
   });
 }
 function setupPhotoArchiveFilters(){
@@ -2819,7 +2525,7 @@ document.getElementById("f_photo").onchange=e=>{
       window.editPhotoItems.push({url:r.result,category:"EXTERIOR"});
       window.editPhotoItemsChanged=true;
       newPhotos.push(r.result);done++;
-      if(done===files.length)renderPhotoManager();
+      if(done===files.length){renderPhotoManager();window.queuePassportDraft?.();}
     };
     r.readAsDataURL(file);
   });
@@ -2830,77 +2536,38 @@ document.querySelectorAll("#editorSectionNav button[data-editor-target]").forEac
     if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
   };
 });
-document.getElementById("pickPassportLocation")?.addEventListener("click",()=>{pendingMapIndex=editing;close("editorOverlay");document.getElementById("map-section").scrollIntoView({behavior:"smooth"});addingPoint=true;document.getElementById("addPointBtn").textContent="CLICK ON MAP…";document.getElementById("map").style.cursor="crosshair";setTimeout(()=>map.invalidateSize(),450);});document.getElementById("openPassportMapLink")?.addEventListener("click",()=>{const url=externalHttpUrl(document.getElementById("f_maps")?.value);if(url)window.open(url,"_blank","noopener");else{const lat=document.getElementById("f_lat")?.value.trim(),lng=document.getElementById("f_lng")?.value.trim();if(lat&&lng)window.open("https://www.google.com/maps?q="+encodeURIComponent(lat+","+lng),"_blank","noopener");else alert("ADD COORDINATES FIRST");}});document.getElementById("saveBtn").onclick=saveEdit;
+document.getElementById("pickPassportLocation")?.addEventListener("click",()=>attachToMap(editing,true));document.getElementById("openPassportMapLink")?.addEventListener("click",()=>{const url=externalHttpUrl(document.getElementById("f_maps")?.value);if(url)window.open(url,"_blank","noopener");else{const lat=document.getElementById("f_lat")?.value.trim(),lng=document.getElementById("f_lng")?.value.trim();if(lat&&lng)window.open("https://www.google.com/maps?q="+encodeURIComponent(lat+","+lng),"_blank","noopener");else alert("ADD COORDINATES FIRST");}});document.getElementById("saveBtn").onclick=saveEdit;
 document.getElementById("deleteBtn").onclick=async()=>{
   if(!(editing>=0&&confirm("Delete this building?")))return;
   const id=db[editing]?.id;
   // A saved cloud object may only be removed after the cloud snapshot + delete both succeed.
   if(id!=null&&id!==""&&Number(id)>0){
-    if(!cloudReady||!adminUser){
+    if(!cloudReady||archiveRole!=="admin"||recoveryActive){
       alert("Deletion is blocked while the cloud archive is unavailable. Reconnect and try again so a recovery snapshot can be created first.");
       return;
     }
     const deletion=await deleteBuildingFromCloud(id);
     if(!deletion?.ok)return;
   }
-  db.splice(editing,1);
-  persist();
+  const removed=db.splice(editing,1)[0];
+  await dkWriteRecords([],["pending:"+archiveBuildingKey(removed)]).catch(error=>console.warn("Local deletion cleanup failed",error));
+  await persist();
   close("editorOverlay");
-};document.getElementById("addBtn").onclick=()=>editor();document.getElementById("search").oninput=()=>{catalogPage=1;render()};document.getElementById("region").onchange=()=>{catalogPage=1;render()};document.getElementById("condition").onchange=()=>{catalogPage=1;render()};document.getElementById("usage").onchange=()=>{catalogPage=1;render()};document.getElementById("catalogSort").onchange=()=>{catalogPage=1;render()};document.getElementById("catalogReset").onclick=()=>{document.getElementById("search").value="";document.getElementById("region").value="";document.getElementById("condition").value="";document.getElementById("usage").value="";document.getElementById("catalogSort").value="default";catalogStatusFilter="";catalogPage=1;document.querySelectorAll(".catalog-chip").forEach(b=>b.classList.toggle("active",!b.dataset.catalogStatus));render()};document.getElementById("catalogMapJump").onclick=()=>document.getElementById("map-section").scrollIntoView({behavior:"smooth"});document.querySelectorAll(".catalog-chip").forEach(b=>b.onclick=()=>{catalogStatusFilter=b.dataset.catalogStatus||"";catalogPage=1;document.querySelectorAll(".catalog-chip").forEach(x=>x.classList.toggle("active",x===b));render()});document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));
+};document.getElementById("addBtn").onclick=()=>editor();document.getElementById("search").oninput=()=>{catalogPage=1;render()};document.getElementById("region").onchange=()=>{catalogPage=1;render()};document.getElementById("condition").onchange=()=>{catalogPage=1;render()};document.getElementById("usage").onchange=()=>{catalogPage=1;render()};document.getElementById("catalogSort").onchange=()=>{catalogPage=1;render()};document.getElementById("catalogCoordinates").onchange=()=>{catalogPage=1;render()};
+document.getElementById("catalogReset").onclick=()=>{document.getElementById("catalogCoordinates").value="";document.getElementById("search").value="";document.getElementById("region").value="";document.getElementById("condition").value="";document.getElementById("usage").value="";document.getElementById("catalogSort").value="default";catalogStatusFilter="";catalogPage=1;document.querySelectorAll(".catalog-chip").forEach(b=>b.classList.toggle("active",!b.dataset.catalogStatus));render()};document.getElementById("catalogMapJump").onclick=()=>document.getElementById("map-section").scrollIntoView({behavior:"smooth"});document.querySelectorAll(".catalog-chip").forEach(b=>b.onclick=()=>{catalogStatusFilter=b.dataset.catalogStatus||"";catalogPage=1;document.querySelectorAll(".catalog-chip").forEach(x=>x.classList.toggle("active",x===b));render()});document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));
 document.querySelectorAll(".mapfilter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mapfilter").forEach(z=>z.classList.remove("active"));b.classList.add("active");mapStatus=b.dataset.mapstatus;updateMarkers();});
-document.getElementById("addPointBtn").onclick=()=>{pendingMapIndex=null;addingPoint=!addingPoint;document.getElementById("addPointBtn").textContent=addingPoint?"CLICK ON MAP…":"＋ ADD POINT";document.getElementById("map").style.cursor=addingPoint?"crosshair":"";};
-function setTiles(style){
-  if(!map)return;
-  if(tile){try{map.removeLayer(tile)}catch(e){}}
-  let u="https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-  let attr="© OpenStreetMap contributors";
-  if(style==="light"){
-    u="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-    attr="© OpenStreetMap contributors © CARTO";
-  }
-  if(style==="topo"){
-    u="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png";
-    attr="© OpenStreetMap contributors © OpenTopoMap";
-  }
-  tile=L.tileLayer(u,{maxZoom:19,attribution:attr,crossOrigin:true});
-  const requestedTile=tile;
-  tile.once("tileerror",()=>{
-    if(style!=="standard")return;
-    try{
-      if(tile!==requestedTile)return;
-      map.removeLayer(tile);
-      tile=L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors © CARTO",crossOrigin:true}).addTo(map);
-    }catch(e){console.error("Map tile fallback failed",e)}
-  });
-  tile.addTo(map);
-}
-if(window.L){
-  map=L.map("map",{zoomControl:true}).setView([40.18,44.51],settings.zoom);
-  layer=L.layerGroup().addTo(map);
-  setTiles(settings.style);
-  setTimeout(()=>map.invalidateSize(),150);
-  map.on("click",event=>{
-    if(!addingPoint)return;
-    const building=pendingMapIndex===null?null:db[pendingMapIndex];
-    addingPoint=false;
-    pendingMapIndex=null;
-    document.getElementById("addPointBtn").textContent="＋ ADD POINT";
-    document.getElementById("map").style.cursor="";
-    if(building){
-      saveMapPosition(building,event.latlng);
-      map.setView(event.latlng,Math.max(map.getZoom(),12));
-      updateMarkers();
-    }else editor(-1,{lat:event.latlng.lat,lng:event.latlng.lng});
-  });
-  document.getElementById("standardBtn").onclick=()=>{settings.style="standard";setTiles("standard")};
-  document.getElementById("satBtn").onclick=()=>{
-    if(tile)map.removeLayer(tile);
-    tile=L.tileLayer("https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",{subdomains:["mt0","mt1","mt2","mt3"],attribution:"Google"}).addTo(map);
-  };
-}else{
-  document.getElementById("map").textContent="The map could not be loaded.";
-  document.querySelectorAll(".maptools button,.mapfilter,[data-map-required]").forEach(btn=>btn.disabled=true);
-}
+document.getElementById("addPointBtn").onclick=async()=>{if(!await ensureArchiveMap())return;pendingMapBuilding=null;addingPoint=!addingPoint;document.getElementById("addPointBtn").textContent=addingPoint?"CLICK ON MAP…":"＋ ADD POINT";document.getElementById("map").style.cursor=addingPoint?"crosshair":"";};
+observeMap("map",ensureArchiveMap);
+document.getElementById("standardBtn").onclick=async()=>{
+  if(!await ensureArchiveMap())return;
+  settings.style="standard";
+  setTiles("standard");
+};
+document.getElementById("satBtn").onclick=async()=>{
+  if(!await ensureArchiveMap())return;
+  if(tile)map.removeLayer(tile);
+  tile=L.tileLayer("https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",{subdomains:["mt0","mt1","mt2","mt3"],attribution:"Google"}).addTo(map);
+};
 document.getElementById("viewGrid").onclick=()=>setCatalogView("grid");
 document.getElementById("viewCompact").onclick=()=>setCatalogView("compact");
 document.getElementById("viewList").onclick=()=>setCatalogView("list");
@@ -2960,7 +2627,7 @@ document.getElementById("saveSettings").onclick=()=>{
   bg:g("s_bg"),text:g("s_text"),muted:g("s_muted"),line:g("s_line"),card:g("s_card"),font:g("s_font2"),fontSize:+g("s_fontSize2")||16,
   headerH:+g("s_headerH")||74,headerPad:+g("s_headerPad")||28,navGap:+g("s_navGap")||24,navSize:+g("s_navSize")||11,navSpacing:g("s_navSpacing")||".12em",
   contentPad:+g("s_contentPad")||28,sectionPad:+g("s_sectionPad")||82,lineW:+g("s_lineW"),btnRadius:+g("s_btnRadius"),cardRadius:+g("s_cardRadius"),cardGap:+g("s_cardGap"),
-  shadow:g("s_shadow"),heroHeight:g("s_heroHeight"),heroOpacity:+g("s_heroOpacity"),heroFilter:g("s_heroFilter"),cardHeight:+g("s_cardHeight2")||260,columns:+g("s_columns2")||3,pageSize:+g("s_pageSize2")||8,pageBg:g("s_pageBg"),customCSS:g("s_customCSS")
+  shadow:g("s_shadow"),heroHeight:g("s_heroHeight"),heroOpacity:+g("s_heroOpacity"),heroFilter:g("s_heroFilter"),cardHeight:+g("s_cardHeight2")||260,columns:+g("s_columns2")||3,pageSize:+g("s_pageSize2")||12,pageBg:g("s_pageBg"),customCSS:g("s_customCSS")
  });
  catalogPage=1;
  localStorage.setItem("dk_settings_v9",JSON.stringify(settings));
@@ -2972,25 +2639,27 @@ document.getElementById("saveSettings").onclick=()=>{
  close("settingsOverlay");
  saveCloudSettings();
 };
-let adminUser=null;
+let adminUser=null,archiveRole=null,archiveSessionUser=null,archiveAuthRequest=0;
 function setAdminUI(){
   const b=document.getElementById("adminBtn");
   const p=document.getElementById("adminPanelBtn");
   if(!b)return;
-  b.textContent=adminUser?"ADMIN / LOGOUT":"ADMIN LOGIN";
-  b.classList.toggle("dark",!!adminUser);
-  if(p)p.style.display=adminUser?"inline-block":"none";
+  b.textContent=archiveSessionUser?"SIGN OUT":"SIGN IN";
+  b.classList.toggle("dark",!!archiveSessionUser);
+  if(p)p.style.display=archiveRole==="admin"?"inline-block":"none";
+  refreshArchiveSyncButton();
+  document.getElementById("coordinateImportBtn").hidden=!adminUser||recoveryActive;
 }
 
 function adminOpenPanel(){
-  if(!adminUser){show("adminOverlay");return;}
+  if(archiveRole!=="admin"){show("adminOverlay");return;}
   show("adminPanelOverlay");
   renderAdminPanel();
 }
 function adminQualityItems(){
   const checks=[
-    ["Missing coordinates","Objects without latitude / longitude",x=>!String(x.lat||"").trim()||!String(x.lng||"").trim()],
-    ["Missing photographs","Objects without an image",x=>!(Array.isArray(x.photos)&&x.photos.length)||(!x._photo&&!x.photos?.length)],
+    ["Missing coordinates","Objects without valid coordinates",x=>!buildingPoint(x)],
+    ["Missing photographs","Objects without an image",x=>!(Array.isArray(x.photos)&&x.photos.length)&&!x._photo],
     ["Missing construction year","Objects without a construction year",x=>!String(x.year||"").trim()],
     ["Missing condition","Objects without condition data",x=>!String(x.condition||"").trim()],
     ["Missing current use","Objects without current function",x=>!String(x.current_use||"").trim()],
@@ -3003,7 +2672,7 @@ function renderAdminPanel(){
   if(!adminUser)return;
   const total=db.length;
   const visited=db.filter(x=>String(x.visit_status||"").toLowerCase()==="visited").length;
-  const coords=db.filter(x=>String(x.lat||"").trim()&&String(x.lng||"").trim()).length;
+  const coords=db.filter(buildingPoint).length;
   const photos=db.filter(x=>(Array.isArray(x.photos)&&x.photos.length)||x._photo).length;
   const source=db.filter(x=>String(x.source||"").trim()||String(x.sources||"").trim()).length;
   const metric=(n,l)=>'<div class="admin-metric"><b>'+n+'</b><span>'+l+'</span></div>';
@@ -3032,7 +2701,7 @@ function adminReviewQuality(label){
   const q=adminQualityItems().find(x=>x.label===label);
   if(!q)return;
   const checks={
-    "Missing coordinates":x=>!String(x.lat||"").trim()||!String(x.lng||"").trim(),
+    "Missing coordinates":x=>!buildingPoint(x),
     "Missing photographs":x=>!(Array.isArray(x.photos)&&x.photos.length)&&!x._photo,
     "Missing construction year":x=>!String(x.year||"").trim(),
     "Missing condition":x=>!String(x.condition||"").trim(),
@@ -3071,36 +2740,30 @@ async function publishLocalArchive(){
   else alert("CLOUD PUBLISH FAILED. CHECK THE CLOUD STATUS AND TRY AGAIN.");
 }
 
+async function useArchiveSession(user){
+  const request=++archiveAuthRequest;
+  archiveSessionUser=user||null;
+  if(!user||adminUser?.id!==user.id){adminUser=null;archiveRole=null;}
+  if(user){
+    const {data,error}=await supabaseClient.rpc("archive_access_role");
+    if(request!==archiveAuthRequest)return;
+    archiveRole=!error&&["admin","editor"].includes(data)?data:null;
+    adminUser=archiveRole?user:null;
+  }
+  setAdminUI();
+  window.connectSavedRoutes?.(archiveSessionUser?.id||null);
+  if(adminUser&&cloudReady)scheduleCloudSync();
+}
 async function initAdminAuth(){
   if(!supabaseClient)return;
   const {data}=await supabaseClient.auth.getSession();
-  adminUser=data?.session?.user||null;
-  setAdminUI();
-  if(adminUser){
-    setTimeout(async()=>{
-      const result=await bootstrapCloudIfEmpty();
-      if(result.ok){
-        showCloudStatus("CLOUD READY · "+db.length+" OBJECTS");
-        await saveCloudSettings();
-      }
-    },250);
-  }
-  supabaseClient.auth.onAuthStateChange((_event,session)=>{
-    adminUser=session?.user||null;
-    setAdminUI();
-    if(adminUser){
-      setTimeout(async()=>{
-        const result=await bootstrapCloudIfEmpty();
-        if(result.ok){
-          showCloudStatus("CLOUD READY · "+db.length+" OBJECTS");
-          await saveCloudSettings();
-        }
-      },250);
-    }
+  await useArchiveSession(data?.session?.user);
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(event!=="INITIAL_SESSION")setTimeout(()=>useArchiveSession(session?.user),0);
   });
 }
 document.getElementById("adminBtn").onclick=async()=>{
-  if(adminUser){
+  if(archiveSessionUser){
     await supabaseClient.auth.signOut();
     return;
   }
@@ -3112,7 +2775,7 @@ document.getElementById("adminBtn").onclick=async()=>{
 document.getElementById("adminPanelBtn").onclick=()=>adminOpenPanel();
 document.getElementById("adminQualityRefresh").onclick=()=>renderAdminPanel();
 document.getElementById("adminHistoryRefresh").onclick=()=>loadAdminHistory();
-document.getElementById("adminDownloadBackup").onclick=()=>document.getElementById("backupJsonBtn")?.click();
+document.getElementById("adminDownloadBackup").onclick=()=>document.getElementById("backupZipBtn")?.click();
 document.getElementById("adminExportCsv").onclick=()=>document.getElementById("backupCsvBtn")?.click();
 document.getElementById("adminPublishCloud").onclick=publishLocalArchive;
 document.getElementById("adminLoginSubmit").onclick=async()=>{
@@ -3124,16 +2787,10 @@ document.getElementById("adminLoginSubmit").onclick=async()=>{
   msg.textContent="SIGNING IN…";
   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
   if(error){msg.textContent=error.message;return;}
-  adminUser=data.user; setAdminUI(); showCloudStatus("ADMIN · CHECKING CLOUD…"); close("adminOverlay");
-  setTimeout(async()=>{
-    const result=await bootstrapCloudIfEmpty();
-    if(result.ok){
-      showCloudStatus("CLOUD READY · "+db.length+" OBJECTS");
-      await saveCloudSettings();
-    }
-  },200);
+  await useArchiveSession(data.user);
+  close("adminOverlay");
 };
-initAdminAuth();
+const archiveAuthReady=initAdminAuth();
 loadWorkspace();
 bootCloud();
 </script>
@@ -3152,59 +2809,23 @@ document.addEventListener("click",e=>{
 <div class="modal" style="max-width:760px">
 <button class="close" data-close="backupOverlay">×</button>
 <h2>Archive Backup</h2>
-<div class="small">Create a local backup of the current archive before major changes.</div>
+<div class="small">The ZIP includes photo files. JSON contains photo links.</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px">
-<button class="btn dark" id="backupJsonBtn">DOWNLOAD FULL BACKUP</button>
-<button class="btn" id="backupCsvBtn">DOWNLOAD CATALOG CSV</button>
+<button class="btn dark" id="backupZipBtn" type="button">DOWNLOAD BACKUP WITH PHOTOS</button>
+<button class="btn" id="backupCsvBtn">DOWNLOAD CATALOG CSV</button><button class="btn" id="backupJsonBtn" type="button">DOWNLOAD JSON</button>
 </div>
 <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:18px">
 <div class="small" style="margin-bottom:10px">RESTORE A PREVIOUS BACKUP</div>
-<input id="restoreBackupInput" type="file" accept="application/json,.json" style="display:none">
+<input id="restoreBackupInput" type="file" accept="application/zip,application/json,.zip,.json" style="display:none">
 <button class="btn" id="restoreBackupBtn" type="button">RESTORE BACKUP…</button><button class="btn" id="recoverLocalBtn" type="button" style="margin-left:8px">RECOVER THIS BROWSER</button>
 <div class="small" id="backupRestoreStatus" style="margin-top:10px"></div>
 </div>
 <div class="small" style="margin-top:18px">
-      The backup contains the catalog data, site settings and workspace data available in this browser.
-      Uploaded files in Supabase Storage are not embedded; their URLs are preserved.
+      Open a backup in a local recovery preview to inspect the buildings and photos.
     </div>
 </div>
 </div>
 <script>
-function downloadTextFile(filename,text,type){
-  const blob=new Blob([text],{type:type||"application/json;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download=filename;
-  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
-function buildArchiveBackup(){
-  let browserData={};
-  try{
-    for(let i=0;i<localStorage.length;i++){
-      const k=localStorage.key(i);
-      if(k && (k.startsWith("dk_") || k==="about_data" || k==="support_data")) browserData[k]=localStorage.getItem(k);
-    }
-  }catch(e){}
-  return {
-    backup_version:"2.0",
-    created_at:new Date().toISOString(),
-    site:"DK Armenia",
-    source:"DK Armenia complete editable workspace",
-    buildings:db,
-    settings:settings,
-    browser_data:browserData
-  };
-}
-function csvEscape(v){
-  const s=String(v==null?"":v);
-  return '"'+s.replace(/"/g,'""')+'"';
-}
-function buildArchiveCSV(){
-  const fields=["id","name","settlement","community","region","address","year","architect","condition","status","latitude","longitude","source"];
-  const rows=[fields.join(",")];
-  db.forEach(x=>rows.push(fields.map(k=>csvEscape(x[k])).join(",")));
-  return rows.join("\\n");
-}
-
 document.addEventListener("input",function(e){
   if(e.target && e.target.id==="dataSearch")renderDataTable();
 });
@@ -3220,22 +2841,6 @@ document.addEventListener("click",function(e){
   document.querySelectorAll(".chart-research").forEach(el=>el.hidden=group!=="research");
 });
 
-document.addEventListener("DOMContentLoaded",()=>{
-  const b=document.getElementById("backupBtn");
-  if(b)b.onclick=()=>{
-    if(typeof show==="function")show("backupOverlay");
-  };
-  const j=document.getElementById("backupJsonBtn");
-  if(j)j.onclick=()=>{
-    const stamp=new Date().toISOString().slice(0,10);
-    downloadTextFile("dk-armenia-backup-"+stamp+".json",JSON.stringify(buildArchiveBackup(),null,2));
-  };
-  const c=document.getElementById("backupCsvBtn");
-  if(c)c.onclick=()=>{
-    const stamp=new Date().toISOString().slice(0,10);
-    downloadTextFile("dk-armenia-buildings-"+stamp+".csv",buildArchiveCSV(),"text/csv;charset=utf-8");
-  };
-});
 </script>
 <script id="passport-tabs-script">
 (function(){
@@ -3297,174 +2902,8 @@ function setupPassportTabs(){
 document.addEventListener('DOMContentLoaded',()=>setTimeout(setupPassportTabs,400));
 })();
 </script>
-<script id="routes-workspace-script">
-(function(){
-  let routes=[];
-  try{
-    const saved=JSON.parse(localStorage.getItem('dk_routes_v1')||'[]');
-    if(Array.isArray(saved))routes=saved.filter(item=>item&&Array.isArray(item.stops));
-  }catch(error){console.warn('Saved routes could not be read',error);}
-  let draft={id:null,name:'',description:'',stops:[]};
-  let selectedId=null, routesMap=null, routesLayer=null;
-  // Real road route data (automatically follows roads between selected cultural houses)
-  let routedKm=null,routedSeconds=null,routeController=null,mapTimer=null;
-  const saveStore=next=>{
-    localStorage.setItem('dk_routes_v1',JSON.stringify(next));
-    routes=next;
-  };
-  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  const archiveData=()=>Array.isArray(db)?db:(Array.isArray(window.db)?window.db:[]);
-  const byId=id=>{
-    const archive=archiveData(),key=String(id);
-    return archive.find(x=>String(x.id)===key)||archive.find(x=>x.id==null&&String(x.no)===key);
-  };
-  const photo=x=>{const p=(x.photos&&x.photos[0])||x._photo;return p?`<img src="${esc(p)}" alt="">`:'<div class="route-building-ph"></div>'};
-  const hav=(a,b)=>{const R=6371,rad=v=>v*Math.PI/180;const dLat=rad(+b.lat-(+a.lat)),dLon=rad(+b.lng-(+a.lng));const A=Math.sin(dLat/2)**2+Math.cos(rad(+a.lat))*Math.cos(rad(+b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(A));};
-  const routePoints=()=>draft.stops.map(byId).map(buildingPoint).filter(Boolean);
-  const missingRoutePoints=()=>draft.stops.filter(id=>!buildingPoint(byId(id)));
-  const distance=()=>{const p=routePoints();let d=0;for(let i=1;i<p.length;i++)d+=hav(p[i-1],p[i]);return d;};
-  function setRouteStatus(text,type=''){const el=document.getElementById('routeRoutingStatus');if(el){el.className='route-routing-status '+type;el.textContent=text;}}
-  function ensureMap(){if(routesMap||!window.L)return;routesMap=L.map('routesMap',{zoomControl:true}).setView([40.2,44.5],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(routesMap);routesLayer=L.layerGroup().addTo(routesMap);}
-  async function drawMap(){
-    clearTimeout(mapTimer);
-    routeController?.abort();
-    const controller=new AbortController();
-    routeController=controller;
-    ensureMap();
-    if(!routesLayer){setRouteStatus('The map could not be loaded.','error');return;}
-    routesLayer.clearLayers();
-    const pts=routePoints();
-    const missing=missingRoutePoints();
-    if(missing.length){routedKm=null;routedSeconds=null;setRouteStatus(`${missing.length} selected stop${missing.length>1?'s have':' has'} no map coordinates. Add coordinates in Edit Passport or place the building on the main map first.`,'error');renderStats();if(pts.length)routesMap.fitBounds(L.latLngBounds(pts.map(x=>[+x.lat,+x.lng])).pad(.22));return;}
-    if(!pts.length){routedKm=null;routedSeconds=null;setRouteStatus('Add at least two cultural houses with map coordinates.');renderStats();return;}
-    const directLatLngs=[];
-    pts.forEach((x,n)=>{
-      const ll=[+x.lat,+x.lng]; directLatLngs.push(ll);
-      const icon=L.divIcon({className:'',html:`<div class="route-marker">${String(n+1).padStart(2,'0')}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
-      L.marker(ll,{icon}).bindPopup(`<b>${esc(x.name)}</b><br>${esc(x.settlement||'')}`).addTo(routesLayer);
-    });
-    if(directLatLngs.length===1){
-      routesMap.setView(directLatLngs[0],12);
-      setRouteStatus('Add one more cultural house with map coordinates.');
-      renderStats();
-      return;
-    }
-
-    // Immediately show a temporary connection, then replace it with the real road route.
-    const fallback=L.polyline(directLatLngs,{color:'#777',weight:2,dashArray:'6 6',opacity:.7}).addTo(routesLayer);
-    routesMap.fitBounds(L.latLngBounds(directLatLngs).pad(.22));
-    routedKm=null; routedSeconds=null; setRouteStatus('Building route along the road network…','loading'); renderStats();
-
-    try{
-      const coords=pts.map(x=>`${+x.lng},${+x.lat}`).join(';');
-      const endpoints=['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/'];
-      let route=null,lastErr=null;
-      for(const base of endpoints){
-        try{
-          const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(6000)]);
-          const res=await fetch(base+coords+'?overview=full&geometries=geojson&steps=false',{signal});
-          if(!res.ok)throw new Error('HTTP '+res.status);
-          const json=await res.json();
-          const candidate=json.routes?.[0];
-          if(Array.isArray(candidate?.geometry?.coordinates)&&candidate.geometry.coordinates.length&&Number.isFinite(candidate.distance)&&Number.isFinite(candidate.duration)){route=candidate;break;}
-        }catch(error){
-          if(controller.signal.aborted)return;
-          lastErr=error;
-        }
-      }
-      if(controller.signal.aborted)return;
-      if(!route)throw (lastErr||new Error('No route found'));
-      if(routesLayer.hasLayer(fallback))routesLayer.removeLayer(fallback);
-      const roadLatLngs=route.geometry.coordinates.map(c=>[c[1],c[0]]);
-      L.polyline(roadLatLngs,{color:'#171717',weight:4,opacity:.95}).addTo(routesLayer);
-      routedKm=route.distance/1000;
-      routedSeconds=route.duration;
-      setRouteStatus('Road route built successfully. Distance and driving time are calculated automatically.','ok');
-      renderStats();
-      if(roadLatLngs.length)routesMap.fitBounds(L.latLngBounds(roadLatLngs).pad(.15));
-    }catch(err){
-      if(controller.signal.aborted)return;
-      // If online routing is unavailable, keep the straight-line fallback.
-      routedKm=null; routedSeconds=null; setRouteStatus('Road routing service is temporarily unavailable. Only the temporary straight connection is visible; road distance is not being used.','error'); renderStats();
-      console.warn('Road routing unavailable:',err);
-    }
-  }
-  function setDraft(r){routedKm=null;routedSeconds=null;draft=r?{id:r.id,name:r.name||'',description:r.description||'',stops:[...(r.stops||[])]}:{id:null,name:'',description:'',stops:[]};selectedId=draft.id||null;renderRoutes();}
-  function renderSaved(){const box=document.getElementById('savedRoutes');if(!box)return;document.getElementById('routesCount').textContent=`${routes.length} SAVED ROUTE${routes.length===1?'':'S'}`;document.getElementById('routesCountSmall').textContent=String(routes.length).padStart(2,'0');if(!routes.length){box.innerHTML='<div class="route-empty">No saved routes yet. Create your first architectural journey.</div>';return;}box.innerHTML=routes.map((r,i)=>{const first=(r.stops||[]).map(byId).find(Boolean);const img=first&&((first.photos&&first.photos[0])||first._photo);const meta=`${(r.stops||[]).length} STOPS · ${r.distance||'—'} · ${r.duration||'—'}`;return `<div class="saved-route ${selectedId===r.id?'active':''}" data-open-route="${r.id}">${img?`<img class="saved-route-thumb" src="${esc(img)}">`:'<div class="saved-route-thumb"></div>'}<div><div class="saved-route-title">${String(i+1).padStart(2,'0')} · ${esc(r.name||'UNTITLED ROUTE')}</div><div class="saved-route-meta">${meta}</div>${r.description?`<div class="saved-route-desc">${esc(r.description)}</div>`:''}<button class="saved-route-open" data-open-route="${r.id}">OPEN ROUTE →</button></div><button class="route-menu" data-delete-route="${r.id}" title="Delete">×</button></div>`}).join('');box.querySelectorAll('[data-open-route]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-delete-route]'))return;setDraft(routes.find(r=>r.id===el.dataset.openRoute));document.getElementById('routes').scrollIntoView({behavior:'smooth'});});box.querySelectorAll('[data-delete-route]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(confirm('Delete this route?')){try{saveStore(routes.filter(r=>r.id!==b.dataset.deleteRoute));setDraft(null);}catch(error){alert('The route could not be removed from browser storage.');}}});}
-  function renderBuildings(){const box=document.getElementById('routeBuildingList');if(!box)return;const q=(document.getElementById('routeBuildingSearch').value||'').toLowerCase();const data=archiveData().filter(x=>!draft.stops.map(String).includes(String(x.id??x.no))).filter(x=>!q||[x.name,x.region,x.settlement,x.community].join(' ').toLowerCase().includes(q)).slice(0,60);box.innerHTML=data.length?data.map(x=>`<div class="route-building">${photo(x)}<div><div class="route-building-name">${esc(x.name)}</div><div class="route-building-meta">${esc(x.region||'')} · ${esc(x.settlement||'')}</div></div><button class="route-add" data-add-stop="${esc(x.id||x.no)}">＋</button></div>`).join(''):'<div class="route-empty">No more matching cultural houses.</div>';box.querySelectorAll('[data-add-stop]').forEach(b=>b.onclick=()=>{draft.stops.push(String(b.dataset.addStop));routedKm=null;routedSeconds=null;renderRoutes();});}
-  function renderStops(){const box=document.getElementById('routeStops'),mini=document.getElementById('routeDetailStops');if(!box||!mini)return;const items=draft.stops.map((id,n)=>({x:byId(id),n}));const html=items.length?items.map(({x,n})=>`<div class="route-stop" draggable="true" data-stop-index="${n}"><div class="route-stop-num">${String(n+1).padStart(2,'0')}</div><div><div class="route-stop-name">${esc(x?.name||'Object unavailable')}</div><div class="route-stop-meta">${esc(x?.settlement||'')} · ${esc(x?.region||'')}</div></div><button class="route-remove" data-remove-stop="${n}">×</button></div>`).join(''):'<div class="route-empty">Add cultural houses from the catalog to build your route.</div>';box.innerHTML=html;mini.innerHTML=items.length?items.map(({x,n})=>`<div class="route-stop-mini"><span>${String(n+1).padStart(2,'0')}</span><span>${esc(x?.name||'Object unavailable')}</span></div>`).join(''):'<div class="route-empty">No stops selected.</div>';box.querySelectorAll('[data-remove-stop]').forEach(b=>b.onclick=()=>{draft.stops.splice(+b.dataset.removeStop,1);routedKm=null;routedSeconds=null;renderRoutes();});let drag=null;box.querySelectorAll('.route-stop').forEach(el=>{el.addEventListener('dragstart',()=>{drag=+el.dataset.stopIndex;el.classList.add('dragging')});el.addEventListener('dragend',()=>el.classList.remove('dragging'));el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();const to=+el.dataset.stopIndex;if(drag===null||drag===to)return;const [m]=draft.stops.splice(drag,1);draft.stops.splice(to,0,m);drag=null;routedKm=null;routedSeconds=null;renderRoutes();});});}
-  function renderStats(){
-    const count=draft.stops.length;
-    document.getElementById('routeStopsCount').textContent=count;
-    document.getElementById('routeDistance').textContent=routedKm!=null?`${Math.round(routedKm)} km`:'—';
-    if(routedSeconds!=null){const mins=Math.max(1,Math.round(routedSeconds/60));const h=Math.floor(mins/60),m=mins%60;document.getElementById('routeDuration').textContent=h<24?(m?`${h} h ${m} min`:`${h} h`):`${Math.floor(h/24)} d ${h%24} h`;}
-    else document.getElementById('routeDuration').textContent='—';
-    document.getElementById('routeName').value=draft.name||'';
-    document.getElementById('routeDescription').value=draft.description||'';
-  }
-  function scheduleRouteMap(){
-    routeController?.abort();
-    clearTimeout(mapTimer);
-    mapTimer=setTimeout(drawMap,30);
-  }
-  window.renderRoutes=function(){
-    if(!document.getElementById('routes'))return;
-    renderSaved();renderBuildings();renderStops();renderStats();scheduleRouteMap();
-  };
-  async function saveRoute(){
-    draft.name=(document.getElementById('routeName').value||'').trim();
-    draft.description=(document.getElementById('routeDescription').value||'').trim();
-    if(!draft.name){alert('Please enter a route name.');return;}
-    if(draft.stops.length<2){alert('Add at least two cultural houses to create a route.');return;}
-    if(missingRoutePoints().length){alert('Every stop needs coordinates before a road route can be built. Add coordinates in Edit Passport or place each building on the main map.');return;}
-
-    const btn=document.getElementById('saveRouteBtn');
-    const oldText=btn?btn.textContent:'';
-    const stops=[...draft.stops];
-    const savingDraft=draft;
-    if(btn){btn.disabled=true;btn.textContent='SAVING…';}
-    try{
-      // If the user clicks SAVE before the automatic routing request finishes,
-      // wait for one routing attempt instead of refusing to save the route.
-      if(routedKm==null)await drawMap();
-      if(savingDraft!==draft||stops.length!==draft.stops.length||stops.some((id,index)=>id!==draft.stops[index])){
-        alert('The stops changed while saving. Save the updated route again.');
-        return;
-      }
-      if(missingRoutePoints().length){alert('The coordinates of a stop are unavailable.');return;}
-
-      let d=routedKm;
-      let seconds=routedSeconds;
-      let estimated=false;
-      // Emergency fallback: the route itself can still be saved even if the
-      // public routing service is temporarily unavailable.
-      if(d==null){
-        d=distance();
-        seconds=Math.max(60,Math.round(d/55*3600));
-        estimated=true;
-      }
-      const mins=Math.max(1,Math.round((seconds||0)/60));
-      const h=Math.floor(mins/60),m=mins%60;
-      const duration=h<24?(m?`${h} h ${m} min`:`${h} h`):`${Math.floor(h/24)} d ${h%24} h`;
-      const data={...draft,id:draft.id||uid(),updated:new Date().toISOString(),distance:`${Math.round(d)} km${estimated?' (est.)':''}`,duration:estimated?`${duration} (est.)`:duration,stopsCount:draft.stops.length};
-      const ix=routes.findIndex(r=>r.id===data.id);
-      const next=[...routes];
-      if(ix>=0)next[ix]=data;else next.unshift(data);
-      saveStore(next);
-      draft={...data,stops:[...data.stops]};
-      selectedId=data.id;
-      renderRoutes();
-      alert(estimated?'Route saved with estimated distance/time.':'Route saved.');
-    }catch(error){
-      console.warn('Route save failed',error);
-      alert('The route could not be saved in this browser.');
-    }finally{
-      if(btn){btn.disabled=false;btn.textContent=oldText||'SAVE ROUTE';}
-    }
-  }
-  document.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{const search=document.getElementById('routeBuildingSearch');if(!search)return;document.getElementById('createRouteBtn').onclick=()=>setDraft(null);document.getElementById('cancelRouteBtn').onclick=()=>setDraft(null);document.getElementById('saveRouteBtn').onclick=saveRoute;search.oninput=renderBuildings;document.getElementById('routeName').oninput=e=>draft.name=e.target.value;document.getElementById('routeDescription').oninput=e=>draft.description=e.target.value;document.getElementById('routeFitBtn').onclick=drawMap;document.getElementById('routeClearMapBtn').onclick=()=>{clearTimeout(mapTimer);routeController?.abort();if(routesLayer)routesLayer.clearLayers();};renderRoutes();},700);});
-})();
-</script>
+<script src="./js/route-sync.js"></script>
+<script src="./js/routes.js"></script>
 <div class="overlay" id="aboutEditorOverlay"><div class="modal about-edit-modal about-editorial-modal" style="max-width:980px"><button class="close" id="closeAboutEditor" type="button">×</button><h2>EDIT ABOUT</h2><div class="small">All changes are saved in this browser. You can change every text, statistic, link and both photos.</div>
 <div class="form-grid">
 <div><label>TOP LABEL</label><input id="about_kicker"/></div><div><label>MAIN TITLE</label><input id="about_title"/></div><div><label>SUBTITLE</label><input id="about_subtitle"/></div><div class="wide"><label>INTRO</label><textarea id="about_intro"></textarea></div>
@@ -3766,93 +3205,20 @@ document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementByI
  });
 })();
 </script>
-<script>
-/* PASSPORT SAVE GUARD — final persistence layer */
-(function(){
-  const KEY='dk_passport_backup_v2';
 
-  function backupDatabase(){
-    try{
-      if(Array.isArray(window.db)){
-        localStorage.setItem(KEY, JSON.stringify(window.db));
-        return true;
-      }
-    }catch(e){ console.error('Passport backup failed',e); }
-    return false;
-  }
-
-  function restoreBackupIfNeeded(){
-    try{
-      const saved=localStorage.getItem(KEY);
-      if(!saved) return;
-      const backup=JSON.parse(saved);
-      if(!Array.isArray(backup) || !Array.isArray(window.db)) return;
-      // Merge saved passports by id, keeping any newer fields already in the live app.
-      const map=new Map(backup.map(x=>[String(x.id),x]));
-      window.db.forEach((item,i)=>{
-        const old=map.get(String(item.id));
-        if(old) window.db[i]={...item,...old};
-      });
-    }catch(e){ console.warn('Passport restore skipped',e); }
-  }
-
-  function closePassportSafely(){
-    const candidates=[
-      'passportOverlay','passportModal','passportEditorOverlay',
-      'editPassportOverlay','buildingEditorOverlay'
-    ];
-    candidates.forEach(id=>{
-      const el=document.getElementById(id);
-      if(el) el.style.display='none';
-    });
-    // Close visible overlays that clearly contain passport/editor content.
-    document.querySelectorAll('.overlay,.modal-overlay').forEach(el=>{
-      const t=(el.textContent||'').toUpperCase();
-      if(t.includes('PASSPORT') || t.includes('BUILDING PASSPORT') || t.includes('SAVE ALL CHANGES')){
-        el.style.display='none';
-      }
-    });
-  }
-
-  function refreshAfterSave(){
-    // Call existing render functions only if they exist.
-    ['render','renderCatalog','renderData','renderMap','renderCards'].forEach(fn=>{
-      try{ if(typeof window[fn]==='function') window[fn](); }catch(e){}
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded',()=>{
-    restoreBackupIfNeeded();
-
-    document.addEventListener('click', async (ev)=>{
-      const btn=ev.target.closest('button,input[type="button"],input[type="submit"]');
-      if(!btn) return;
-      const label=(btn.value||btn.textContent||'').trim().toUpperCase();
-
-      if(label.includes('SAVE ALL CHANGES') || label==='SAVE CHANGES'){
-        // Let the original site's save handler collect form values first.
-        setTimeout(()=>{
-          const ok=backupDatabase();
-          if(ok){
-            refreshAfterSave();
-            setTimeout(closePassportSafely,120);
-          }
-        },80);
-      }
-    },true);
-
-    // Extra safety: save database before the page is closed/refreshed.
-    window.addEventListener('beforeunload',backupDatabase);
-  });
-})();
-</script>
 <script>(function(){
 const KEY='dk_fieldwork_reports_v1';let reports=[],editingId=null,pendingImage='',filter='all',page=1,selectedId=null,busy=false;const PER=10;
-function cacheReports(){
-  try{localStorage.setItem(KEY,JSON.stringify(reports));}catch(error){console.warn('Fieldwork cache unavailable',error);}
+async function cacheReports(){
+  try{
+    await dkWriteRecords([{id:"fieldwork",reports}]);
+    return true;
+  }catch(error){
+    console.warn('Fieldwork cache unavailable',error);
+    return false;
+  }
 }
 function readReport(r){
-  return {id:r.id,buildingId:r.building_id,date:r.visit_date||'',status:r.status||'VISITED',photoCount:r.photo_count||0,location:r.location||'',notes:r.notes||'',image:r.image_url||''};
+  return {id:r.id,buildingId:r.building_id,date:r.visit_date||'',status:r.status||'VISITED',photoCount:r.photo_count||0,location:r.location||'',notes:r.notes||'',image:r.image_url||'',updatedAt:r.updated_at||''};
 }
 function reportOrder(a,b){
   return (b.date||'').localeCompare(a.date||'')||Number(String(b.id).startsWith('local-'))-Number(String(a.id).startsWith('local-'));
@@ -3862,8 +3228,10 @@ const buildings=()=>Array.isArray(window.db)&&window.db.length?window.db:[];cons
 function statusOf(b){const r=reportBy(b.id);if(r?.status){if(r.status==='PLANNED')return 'planned';if(['VISITED','DOCUMENTED','REVISIT NEEDED'].includes(r.status))return 'visited'}const v=String(b.visit_status||b.visit||'').toLowerCase();if(v.includes('planned'))return 'planned';if(v.includes('visit')&&!v.includes('not'))return 'visited';return 'not'}
 function labelStatus(s){return s==='visited'?'VISITED':s==='planned'?'PLANNED':'NOT VISITED'}function dateOf(b){const r=reportBy(b.id);return r?.date||b.visit_date||b.visitdate||'—'}
 async function loadReports(){
+  if(recoveryActive){reports=window.recoveryFieldwork||[];return;}
   let cached=[];
-  try{const value=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(value))cached=value;}catch(e){}
+  try{cached=(await dkReadRecords('fieldwork'))?.reports||readBrowserValue(KEY,[]);}catch(error){cached=readBrowserValue(KEY,[]);}
+  if(!Array.isArray(cached))cached=[];
   try{
     const client=window.supabaseClient;
     if(client){
@@ -3872,7 +3240,7 @@ async function loadReports(){
       if(Array.isArray(data)){
         const drafts=cached.filter(r=>String(r.id).startsWith('local-'));
         reports=[...data.map(readReport),...drafts].sort(reportOrder);
-        cacheReports();
+        await cacheReports();
         return;
       }
     }
@@ -3890,13 +3258,15 @@ box.querySelector('#editSelected').onclick=()=>open(r?.id||null,b.id);box.queryS
 function pop(){const sel=$('fieldBuilding');if(!sel)return;sel.innerHTML='<option value="">SELECT A CULTURAL HOUSE</option>'+buildings().map(b=>'<option value="'+esc(b.id)+'">'+esc(nameOf(b))+'</option>').join('')}
 async function open(id,buildingId){if(busy)return;editingId=id||null;pendingImage='';pop();const r=id&&reports.find(x=>String(x.id)===String(id));$('fieldModalTitle').textContent=r?'EDIT FIELD REPORT':'ADD FIELD REPORT';$('fieldBuilding').value=r?.buildingId||buildingId||'';$('fieldDate').value=r?.date||'';$('fieldStatus').value=r?.status||'VISITED';$('fieldPhotoCount').value=r?.photoCount||0;$('fieldLocation').value=r?.location||'';$('fieldNotes').value=r?.notes||'';pendingImage=r?.image||'';$('fieldPhoto').value='';$('fieldPhotoPreview').innerHTML=pendingImage?'<img src="'+esc(pendingImage)+'" alt="Field photo">':'NO PHOTO SELECTED';$('deleteFieldReportBtn').style.display=r?'inline-block':'none';$('fieldReportOverlay').style.display='flex'}
 async function saveReport(){
-  if(busy)return;
+  if(busy||recoveryActive)return;
   const id=$('fieldBuilding').value,b=bBy(id);if(!b)return alert('PLEASE SELECT A CULTURAL HOUSE');
   const admin=window.getArchiveAdminUser?.();if(!admin)return alert('ADMIN LOGIN REQUIRED');
   let imageUrl=pendingImage||null;
   const reportId=editingId;
   const editingCloud=reportId&&!String(reportId).startsWith('local-');
-  const cloudId=editingCloud?reportId:reports.find(r=>r.id===reportId)?.cloudId;
+  const previous=reports.find(r=>String(r.id)===String(reportId));
+  const cloudId=editingCloud?reportId:previous?.cloudId;
+  const mutation=previous?.mutation||crypto.randomUUID();
   const fields={date:$('fieldDate').value,status:$('fieldStatus').value,photoCount:Number($('fieldPhotoCount').value||0),location:$('fieldLocation').value.trim(),notes:$('fieldNotes').value.trim()};
   setReportBusy(true);
   let saved;
@@ -3904,24 +3274,31 @@ async function saveReport(){
     const client=window.supabaseClient;
     if(imageUrl?.startsWith('data:')){
       const comma=imageUrl.indexOf(','),meta=imageUrl.slice(5,comma),b64=imageUrl.slice(comma+1),mime=(meta.split(';')[0]||'image/jpeg'),ext=(mime.split('/')[1]||'jpg').replace('jpeg','jpg');
-      const bytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));const path='fieldwork/'+id+'/'+Date.now()+'.'+ext;
-      const up=await client.storage.from('archive-photos').upload(path,bytes,{contentType:mime,upsert:false});if(up.error)throw up.error;
+      const bytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));const path='fieldwork/'+id+'/'+mutation+'.'+ext;
+      const up=await client.storage.from('archive-photos').upload(path,bytes,{contentType:mime,upsert:true});if(up.error)throw up.error;
       imageUrl=client.storage.from('archive-photos').getPublicUrl(path).data.publicUrl;
     }
     const payload={building_id:Number(id),visit_date:fields.date||null,status:fields.status,photo_count:fields.photoCount,location:fields.location,notes:fields.notes,image_url:imageUrl};
     let out;
-    if(cloudId)out=await client.from('fieldwork_reports').update(payload).eq('id',cloudId).select().single();else out=await client.from('fieldwork_reports').insert({...payload,created_by:admin.id}).select().single();
+    if(cloudId){
+      let update=client.from('fieldwork_reports').update(payload).eq('id',cloudId);
+      if(previous?.updatedAt)update=update.eq('updated_at',previous.updatedAt);
+      out=await update.select().single();
+    }else{
+      out=await client.from('fieldwork_reports').insert({...payload,created_by:admin.id,archive_client_id:mutation}).select().single();
+      if(out.error?.code==="23505")out=await client.from('fieldwork_reports').select('*').eq('archive_client_id',mutation).single();
+    }
     if(out.error)throw out.error;
     saved=out.data;
   }catch(error){
     console.warn('Fieldwork report was not saved to the cloud',error);
     const localId=!editingCloud&&reportId?reportId:'local-'+Date.now();
-    reports=[{id:localId,cloudId,buildingId:id,...fields,image:imageUrl||''},...reports.filter(r=>r.id!==localId)].sort(reportOrder);
+    reports=[{id:localId,cloudId,mutation,updatedAt:previous?.updatedAt,buildingId:id,...fields,image:imageUrl||''},...reports.filter(r=>r.id!==localId)].sort(reportOrder);
     editingId=localId;
     pendingImage=imageUrl||'';
     $('deleteFieldReportBtn').style.display='inline-block';
-    cacheReports();
-    alert('The report could not sync. You can retry this local draft.');
+    const kept=await cacheReports();
+    alert(kept?'The report could not sync. The draft is saved in this browser.':'The report could not be saved. Keep the editor open and retry.');
     return;
   }finally{
     if(!saved)setReportBusy(false);
@@ -3929,18 +3306,13 @@ async function saveReport(){
   try{
     const normalized=readReport(saved);
     reports=[normalized,...reports.filter(x=>String(x.id)!==String(reportId)&&String(x.id)!==String(normalized.id))].sort(reportOrder);
-    cacheReports();
+    await cacheReports();
     if(reportBy(id)===normalized){
       b.visit_status=normalized.status==='PLANNED'?'planned':'visited';
       b.visit_date=normalized.date;
       if(normalized.notes)b.fieldwork=normalized.notes;
-      markArchiveDirty(b.id);
-      persist(false);
-      try{
-        const sync=await window.syncBuildingToCloud?.(b);
-        if(sync?.ok)clearArchiveDirty(b.id);
-        else console.warn('Building visit status awaits cloud sync',sync);
-      }catch(error){console.warn('Building visit status awaits cloud sync',error);}
+      markArchiveDirty(b);
+      await persist([b]);
     }
     selectedId=id;
     renderAll();
@@ -3955,7 +3327,7 @@ function setReportBusy(value){
   $('deleteFieldReportBtn').disabled=value;
 }
 async function deleteReport(){
-  if(!editingId||busy)return;
+  if(!editingId||busy||recoveryActive)return;
   const id=editingId;
   const isLocal=String(id).startsWith('local-');
   if(!isLocal&&!window.getArchiveAdminUser?.())return alert('ADMIN LOGIN REQUIRED');
@@ -3968,7 +3340,7 @@ async function deleteReport(){
       if(!data?.length)throw new Error('No report was deleted');
     }
     reports=reports.filter(x=>String(x.id)!==String(id));
-    cacheReports();
+    await cacheReports();
     renderAll();
     $('fieldReportOverlay').style.display='none';
   }catch(error){
@@ -3979,8 +3351,9 @@ async function deleteReport(){
   }
 }
 function close(){if(!busy)$('fieldReportOverlay').style.display='none'}
-function renderAll(){updateStats();renderTable();renderDetail()}
+function renderAll(){if(recoveryActive)reports=window.recoveryFieldwork||[];updateStats();renderTable();renderDetail()}
 window.refreshFieldwork=renderAll;
+window.getFieldworkBackup=async()=>{await loadReports();return reports;};
 document.addEventListener('DOMContentLoaded',async()=>{setTimeout(async()=>{renderAll();$('addFieldReportBtn').onclick=()=>open();$('closeFieldReport').onclick=close;$('cancelFieldReportBtn').onclick=close;$('fieldSearch').oninput=()=>{page=1;renderTable()};document.querySelectorAll('.field-filter').forEach(x=>x.onclick=()=>{filter=x.dataset.fieldFilter;page=1;document.querySelectorAll('.field-filter').forEach(y=>y.classList.toggle('active',y===x));renderTable()});$('fieldPhoto').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{if($('fieldPhoto').files?.[0]!==f)return;pendingImage=rd.result;$('fieldPhotoPreview').innerHTML='<img src="'+esc(pendingImage)+'" alt="Field photo">'};rd.readAsDataURL(f)};$('saveFieldReportBtn').onclick=saveReport;$('deleteFieldReportBtn').onclick=deleteReport;await loadReports();renderAll();},100)});
 })();</script>
 <script>
@@ -4167,250 +3540,8 @@ try {
 })();
 </script>
 
-<script id="reliable-edit-save-system">
-(function(){
-  const DRAFT_KEY="dk_passport_edit_draft_v1";
-
-  function setStatus(text){
-    const el=document.getElementById("cloudStatus");
-    if(el){ el.textContent=text; el.className="cloud-status ok"; }
-  }
-
-  function safeWorkspaceSave(){
-    try{
-      if(typeof settings!=="undefined") localStorage.setItem("dk_settings_v9",JSON.stringify(settings));
-      if(typeof db!=="undefined"&&Array.isArray(db)&&typeof dkSaveArchiveSafe==="function"){
-        dkSaveArchiveSafe(db,false,false).catch(e=>console.warn("Workspace archive save failed:",e));
-      }
-      if(typeof routeIds!=="undefined") localStorage.setItem("dk_route_v10",JSON.stringify(routeIds));
-      if(typeof sitePages!=="undefined" || typeof caseIds!=="undefined" || typeof researchLog!=="undefined" || typeof articleBlocks!=="undefined" || typeof discoveries!=="undefined"){
-        localStorage.setItem("dk_workspace_v10",JSON.stringify({sitePages,caseIds,researchLog,articleBlocks,discoveries}));
-      }
-      setStatus("LOCAL SAVED");
-    }catch(e){ console.error("Workspace save failed",e); }
-  }
-
-  // Autosave every passport form while the user is typing.
-  function captureDraft(){
-    const form=document.getElementById("passportEditForm");
-    if(!form || typeof editing==="undefined") return;
-    const values={};
-    form.querySelectorAll("input,textarea,select").forEach(el=>{
-      if(el.id) values[el.id]=el.value;
-    });
-    try{
-      localStorage.setItem(DRAFT_KEY,JSON.stringify({
-        editing:editing,
-        values:values,
-        photos:window.editPhotoItems||[],
-        savedAt:new Date().toISOString()
-      }));
-      const btn=document.getElementById("saveBtn");
-      if(btn && !btn.disabled) btn.dataset.draft="1";
-    }catch(e){ console.warn("Draft autosave failed",e); }
-  }
-
-  function restoreDraftIfNeeded(){
-    const form=document.getElementById("passportEditForm");
-    if(!form || !form.offsetParent || typeof editing==="undefined") return;
-    let draft=null;
-    try{ draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); }catch(e){}
-    if(!draft || draft.editing!==editing || form.dataset.draftRestored==="1") return;
-    form.dataset.draftRestored="1";
-    Object.entries(draft.values||{}).forEach(([id,value])=>{
-      const el=document.getElementById(id);
-      if(el) el.value=value;
-    });
-    if(Array.isArray(draft.photos) && draft.photos.length){
-      window.editPhotoItems=draft.photos;
-      if(typeof renderPhotoManager==="function") renderPhotoManager();
-    }
-  }
-
-  document.addEventListener("input",function(e){
-    if(e.target && e.target.closest && e.target.closest("#passportEditForm")){
-      captureDraft();
-    }
-  },true);
-  document.addEventListener("change",function(e){
-    if(e.target && e.target.closest && e.target.closest("#passportEditForm")){
-      captureDraft();
-    }
-  },true);
-
-  // Watch editor opening and restore an unfinished draft.
-  const observer=new MutationObserver(()=>{
-    restoreDraftIfNeeded();
-  });
-  document.addEventListener("DOMContentLoaded",()=>{
-    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:["style","class"]});
-    setInterval(restoreDraftIfNeeded,500);
-
-    // After a successful passport save, remove the temporary draft.
-    const save=document.getElementById("saveBtn");
-    if(save){
-      save.addEventListener("click",()=>{
-        setTimeout(()=>{
-          const overlay=document.getElementById("editorOverlay");
-          if(overlay && overlay.style.display==="none") localStorage.removeItem(DRAFT_KEY);
-          safeWorkspaceSave();
-        },700);
-      });
-    }
-
-    // Recover the latest workspace that is still stored in this browser.
-    const recoverLocal=document.getElementById("recoverLocalBtn");
-    if(recoverLocal){
-      recoverLocal.onclick=()=>{
-        try{
-          const archive=JSON.parse(localStorage.getItem("dk_archive_v9")||"null");
-          const workspace=JSON.parse(localStorage.getItem("dk_workspace_v10")||"null");
-          const savedAt=localStorage.getItem("dk_local_autosave_at_v2")||localStorage.getItem("dk_workspace_saved_at_v1")||"";
-          if(Array.isArray(archive)){
-            db=archive;
-            localStorage.setItem("dk_archive_dirty_v1","1");
-          }
-          if(workspace){
-            if(Array.isArray(workspace.sitePages))sitePages=workspace.sitePages;
-            if(Array.isArray(workspace.caseIds))caseIds=workspace.caseIds;
-            if(Array.isArray(workspace.researchLog))researchLog=workspace.researchLog;
-            if(Array.isArray(workspace.articleBlocks))articleBlocks=workspace.articleBlocks;
-            if(Array.isArray(workspace.discoveries))discoveries=workspace.discoveries;
-            localStorage.setItem("dk_workspace_dirty_v1","1");
-          }
-          const s=localStorage.getItem("dk_settings_v9");
-          if(s){
-            const parsed=JSON.parse(s);
-            Object.keys(parsed||{}).forEach(k=>{if(parsed[k]!==undefined)settings[k]=parsed[k]});
-            localStorage.setItem("dk_settings_dirty_v1","1");
-          }
-          if(typeof render==="function")render();
-          if(typeof renderFieldwork==="function")renderFieldwork();
-          if(typeof renderData==="function")renderData();
-          if(typeof applyInterface==="function")applyInterface();
-          if(typeof updateStats==="function")updateStats();
-          status.textContent=(archive||workspace) ? "LOCAL RECOVERED"+(savedAt?" · "+savedAt.replace("T"," ").slice(0,19):"") : "NO LOCAL SNAPSHOT FOUND";
-          status.className="cloud-status "+((archive||workspace)?"ok":"error");
-          if(archive||workspace){safeWorkspaceSave();if(typeof db!=="undefined"&&Array.isArray(db))dkSaveArchiveSafe(db,false,false).catch(e=>console.warn("Local recovery archive save failed:",e));}
-        }catch(err){
-          console.error(err);
-          status.textContent="LOCAL RECOVERY FAILED · "+err.message;
-          status.className="cloud-status error";
-        }
-      };
-    }
-
-    // Complete backup restore.
-    const choose=document.getElementById("restoreBackupBtn");
-    const input=document.getElementById("restoreBackupInput");
-    const status=document.getElementById("backupRestoreStatus");
-    if(choose && input){
-      choose.onclick=()=>input.click();
-      input.onchange=async()=>{
-        const file=input.files&&input.files[0];
-        if(!file)return;
-        try{
-          const data=JSON.parse(await file.text());
-          if(!data || !Array.isArray(data.buildings)) throw new Error("This file is not a valid DK Armenia backup.");
-          if(!confirm("Restore this backup? The current browser version will be replaced. Download a fresh backup first if you want to keep both versions.")) return;
-
-          // Restore all editable browser data first.
-          if(data.browser_data && typeof data.browser_data==="object"){
-            const protectedKeys=new Set(["dk_archive_v9","dk_passport_backup_v2","dk_archive_dirty_v1","dk_archive_dirty_ids_v1","dk_archive_saved_at_v1","dk_settings_dirty_v1","dk_workspace_dirty_v1"]);
-            Object.entries(data.browser_data).forEach(([k,v])=>{if(!protectedKeys.has(k))localStorage.setItem(k,String(v));});
-          }
-          const restored=await dkSaveArchiveSafe(data.buildings,true,true);
-          if(!restored.ok)throw new Error("The archive could not be stored safely in this browser.");
-          if(data.settings) localStorage.setItem("dk_settings_v9",JSON.stringify(data.settings));
-
-          status.textContent="BACKUP RESTORED · RELOADING…";
-          setTimeout(()=>location.reload(),500);
-        }catch(err){
-          console.error(err);
-          status.textContent="RESTORE FAILED · "+err.message;
-        }finally{ input.value=""; }
-      };
-    }
-
-    // Always save the complete local workspace before leaving the page.
-    window.addEventListener("beforeunload",safeWorkspaceSave);
-
-    // Give every local change a reliable final save on focus loss.
-    window.addEventListener("blur",safeWorkspaceSave);
-  });
-
-  // Expose one explicit save command for future admin tools.
-  window.saveEverythingNow=function(){
-    safeWorkspaceSave();
-    return true;
-  };
-})();
-</script>
-
-
-<script id="local-autosave-guard-v2">
-/*
-  LOCAL AUTOSAVE GUARD
-  Keeps the current browser workspace alive even if the computer is shut down
-  before a cloud sync finishes. The browser's localStorage is the local source
-  of truth whenever a local change is marked dirty.
-*/
-(function(){
-  const ARCHIVE_KEY="dk_archive_v9";
-  const SETTINGS_KEY="dk_settings_v9";
-  const ROUTE_KEY="dk_route_v10";
-  const WORKSPACE_KEY="dk_workspace_v10";
-  const SAVE_AT="dk_local_autosave_at_v2";
-
-  function saveLocalSnapshot(){
-    try{
-      if(typeof db!=="undefined" && Array.isArray(db)){
-        dkSaveArchiveSafe(db,false,false).catch(e=>console.warn("Autosave archive failed:",e));
-      }
-      if(typeof settings!=="undefined"){
-        localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
-      }
-      if(typeof routeIds!=="undefined"){
-        localStorage.setItem(ROUTE_KEY,JSON.stringify(routeIds));
-      }
-      if(typeof sitePages!=="undefined" || typeof caseIds!=="undefined" || typeof researchLog!=="undefined" || typeof articleBlocks!=="undefined" || typeof discoveries!=="undefined"){
-        localStorage.setItem(WORKSPACE_KEY,JSON.stringify({
-          sitePages:typeof sitePages!=="undefined"?sitePages:[],
-          caseIds:typeof caseIds!=="undefined"?caseIds:[],
-          researchLog:typeof researchLog!=="undefined"?researchLog:[],
-          articleBlocks:typeof articleBlocks!=="undefined"?articleBlocks:[],
-          discoveries:typeof discoveries!=="undefined"?discoveries:[]
-        }));
-      }
-      localStorage.setItem(SAVE_AT,new Date().toISOString());
-      const status=document.getElementById("cloudStatus");
-      if(status && !status.textContent.startsWith("CLOUD SAVED") && !status.textContent.startsWith("CLOUD ·")){
-        status.textContent="LOCAL SAVED";
-        status.className="cloud-status ok";
-      }
-    }catch(e){
-      console.warn("Local autosave guard failed:",e);
-    }
-  }
-
-  window.saveEverythingNow=function(){
-    try{ if(typeof persist==="function") persist(); }catch(e){}
-    try{ if(typeof persistWorkspace==="function") persistWorkspace(); }catch(e){}
-    saveLocalSnapshot();
-    return true;
-  };
-
-  document.addEventListener("DOMContentLoaded",function(){
-    setTimeout(saveLocalSnapshot,1200);
-    setInterval(saveLocalSnapshot,2000);
-    window.addEventListener("pagehide",saveLocalSnapshot);
-    window.addEventListener("beforeunload",saveLocalSnapshot);
-    document.addEventListener("visibilitychange",function(){
-      if(document.visibilityState==="hidden") saveLocalSnapshot();
-    });
-  });
-})();
-</script>
+<script src="./js/passport-drafts.js"></script>
+<script src="./js/archive-backup.js"></script>
 
 <div class="overlay" id="selectionEditorOverlay">
   <div class="modal selection-editor-modal">
