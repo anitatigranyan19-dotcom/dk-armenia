@@ -1050,7 +1050,9 @@ header .brand{font-weight:600;letter-spacing:.08em}
 @media(max-width:700px){.selection-head{display:block}.selection-actions{justify-content:flex-start;margin-top:15px}.selection-title{font-size:38px}.selection-summary{grid-template-columns:1fr 1fr}.selection-card-meta{grid-template-columns:1fr 1fr}.selection-editor-fields{grid-template-columns:1fr}.selection-flag-grid{grid-template-columns:1fr 1fr}.selection-method-grid{grid-template-columns:1fr}.selection-results-head{align-items:flex-start;flex-direction:column}.selection-target-list{grid-template-columns:1fr 1fr}}
 body > section[id]{scroll-margin-top:calc(var(--header-h, 74px) + 12px)}
 .site-menu-button{display:none}
-.catalog-empty{grid-column:1/-1;padding:24px;border:1px solid var(--line);background:var(--card)}
+.catalog-empty,.passport-link-status{grid-column:1/-1;padding:24px;border:1px solid var(--line);background:var(--card)}
+.passport-link-status{margin:12px 0}
+.passport-copy-status{font-size:12px;margin-top:8px}
 .field-pagination{height:auto;min-height:56px;flex-wrap:wrap;gap:10px;padding-block:10px}
 .field-pages{flex-wrap:wrap}
 .field-left{min-width:0}
@@ -1090,6 +1092,7 @@ body > section[id]{scroll-margin-top:calc(var(--header-h, 74px) + 12px)}
 </section>
 <div class="section-divider"><span>01 / CATALOG</span></div>
 <section class="section catalog-redesign" id="catalog">
+<div class="passport-link-status" id="passportLinkStatus" role="status" hidden></div>
 <div class="catalog-topline">
 <div><div class="small" id="catalogKicker">OBJECT DATABASE / ARMENIA</div><div class="catalog-title-row"><div class="sectiontitle" id="catalogTitle">Catalog</div><div class="catalog-count" id="count">0 OBJECTS</div></div></div>
 <div class="catalog-top-actions"><button class="btn" id="catalogReset" type="button">RESET FILTERS</button><button class="btn dark" id="catalogMapJump" type="button">OPEN MAP →</button></div>
@@ -2188,6 +2191,7 @@ async function loadCloud(){
       });
       if(recoveryApplied){
         db=local;window.db=db;
+        cloudKnownIds=new Set(cloudRows.map(x=>Number(x.id)).filter(Boolean));
         if(localDirty.size){
           localStorage.setItem(DK_DIRTY_IDS_KEY,JSON.stringify([...localDirty]));
           localStorage.setItem("dk_archive_dirty_v1","1");
@@ -2315,7 +2319,12 @@ async function bootCloud(){
   render();
   renderFieldwork();
   renderData();
-  await loadCloud();
+  try{
+    await loadCloud();
+  }finally{
+    passportArchiveLoaded=true;
+    if(new URLSearchParams(location.search).has("building"))syncPassportLocation();
+  }
   // Do not let a successful settings save mask a failed archive load.
   // Workspace settings may be saved only after the archive connection is ready.
   if(adminUser && cloudReady) await saveCloudSettings();
@@ -2563,8 +2572,91 @@ async function saveEdit(){
 }
 function f(id){return document.getElementById("f_"+id).value.trim();}
 function usageLabel(v){return v==="used"?"🟢 USED":v==="partially_used"?"🟡 PARTIALLY USED":v==="unused"?"⚪ UNUSED":"—";}
-function details(i){
-  const x=db[i]||{}; window.objectCurrentIndex=i;
+const passportOverlay=document.getElementById("objectOverlay");
+const passportLinkStatus=document.getElementById("passportLinkStatus");
+let passportArchiveLoaded=false;
+let passportReturnFocus=null;
+
+function publicPassportId(building){
+  const id=String(building.id??"");
+  return /^\d+$/.test(id)&&cloudReady&&cloudKnownIds.has(Number(id))?id:"";
+}
+function showPassportLinkStatus(text){
+  passportLinkStatus.textContent=text;
+  passportLinkStatus.hidden=!text;
+}
+function hidePassport(){
+  passportOverlay.style.display="none";
+  delete passportOverlay.dataset.buildingId;
+  ensurePageScroll();
+  if(passportReturnFocus?.isConnected)passportReturnFocus.focus({preventScroll:true});
+  passportReturnFocus=null;
+}
+function closePassport(destination=""){
+  const url=new URL(location.href);
+  const hasPassport=url.searchParams.has("building");
+  if(hasPassport){
+    if(!destination&&window.history.state?.dkPassport){
+      hidePassport();
+      window.history.back();
+      return;
+    }
+    url.searchParams.delete("building");
+    url.hash=destination||url.hash||"catalog";
+    window.history.replaceState(null,"",url);
+  }
+  hidePassport();
+  if(hasPassport&&!destination&&url.hash==="#catalog"){
+    document.getElementById("catalog").scrollIntoView();
+  }
+}
+function syncPassportLocation(){
+  const id=new URL(location.href).searchParams.get("building");
+  if(id===null){
+    showPassportLinkStatus("");
+    if(passportOverlay.style.display==="block")hidePassport();
+    return;
+  }
+  if(!passportArchiveLoaded)return;
+  const index=db.findIndex(building=>id&&publicPassportId(building)===id);
+  if(index>=0){
+    if(passportOverlay.dataset.buildingId!==id)details(index,true);
+    return;
+  }
+  if(passportOverlay.style.display==="block")hidePassport();
+  showPassportLinkStatus(cloudReady?"This passport link does not match an object in the archive.":"The archive is unavailable. Reload when connected to open this passport.");
+}
+window.addEventListener("popstate",syncPassportLocation);
+
+async function copyPassportLink(id){
+  const url=new URL(location.href);
+  url.search="";
+  url.searchParams.set("building",id);
+  url.hash="catalog";
+  const status=document.getElementById("passportCopyStatus");
+  try{
+    await navigator.clipboard.writeText(url.href);
+    status.textContent="Passport link copied.";
+  }catch(error){
+    window.prompt("Copy the passport link",url.href);
+  }
+}
+function details(i,fromLocation=false){
+  const x=db[i];
+  if(!x)return;
+  const id=publicPassportId(x);
+  const url=new URL(location.href);
+  if(!fromLocation&&id&&url.searchParams.get("building")!==id){
+    url.searchParams.set("building",id);
+    window.history.pushState({dkPassport:true},"",url);
+  }
+  if(!fromLocation&&!id&&url.searchParams.has("building")){
+    url.searchParams.delete("building");
+    window.history.replaceState(null,"",url);
+  }
+  if(passportOverlay.style.display!=="block")passportReturnFocus=document.activeElement;
+  showPassportLinkStatus("");
+  window.objectCurrentIndex=i;
   const photos=(x.photos&&x.photos.length?x.photos:(x._photo?[x._photo]:[])).filter(Boolean);
   const val=v=>v?esc(String(v)):"—"; const text=v=>v?esc(String(v)).replace(/\n/g,"<br>"):"";
   const score=k=>{
@@ -2586,9 +2678,9 @@ function details(i){
   const discoveries=text(x.discoveries)||`<div class="empty-block">DISCOVERIES / NOT ADDED</div>`;
   const proposal=text(x.proposal)||`<div class="empty-block">PROJECT PROPOSAL / NOT ADDED</div>`;
   document.getElementById("objectPage").innerHTML=`
-  <div class="object-top"><div class="object-brand"><strong>DK / ARMENIA</strong><br><span style="font-size:8px;font-weight:400;letter-spacing:.15em">CULTURAL HOUSES ARCHIVE</span></div><div class="object-nav">OBJECT PASSPORT · ARCHIVE · FIELDWORK · RESEARCH</div><button class="object-close" id="objectClose">← BACK TO CATALOG</button></div>
+  <div class="object-top"><div class="object-brand"><strong>DK / ARMENIA</strong><br><span style="font-size:8px;font-weight:400;letter-spacing:.15em">CULTURAL HOUSES ARCHIVE</span></div><div class="object-nav">OBJECT PASSPORT · ARCHIVE · FIELDWORK · RESEARCH</div><button class="object-close" id="objectClose">CLOSE PASSPORT</button></div>
   <div class="object-hero-grid"><div class="object-hero"><div class="object-index">OBJECT / ${String(i+1).padStart(2,"0")}</div><div class="object-hero-head"><div class="object-kicker">BUILDING PASSPORT / ARMENIA</div><h1 class="object-title">${title}</h1><div class="object-sub">House of Culture</div><div class="object-region">${region} · ${settlement}</div></div><div class="object-meta"><div><b>COORDINATES</b><span>${x.lat&&x.lng?esc(x.lat)+", "+esc(x.lng):"Not added"}</span></div><div><b>CONSTRUCTION YEAR</b><span>${val(x.year)}</span></div><div><b>STATUS</b><span>${val(x.condition)}</span></div><div><b>USAGE</b><span>${val(usageLabel(x.usage))}</span></div><div><b>FIELDWORK</b><span>${val(x.visit_status)}</span></div></div><div class="object-main-wrap">${mainPhoto}<div class="object-photo-caption">PRIMARY DOCUMENTATION / PHOTO 01</div></div><div class="object-thumbs">${thumbs}</div></div>
-  <aside class="passport-panel"><h2 class="passport-title">01. PASSPORT</h2><div class="passport-table">${passport}</div>${customPassport}<div class="passport-note">This passport is a live research record. All sections can be edited by the archive administrator.</div><div class="object-actions"><button class="btn dark" id="objectEdit">EDIT PASSPORT</button>${point||mapsLink?`<button class="btn" id="objectMaps">${mapsLink?"GOOGLE MAPS":"VIEW ON MAP"}</button>`:""}</div></aside></div>
+  <aside class="passport-panel"><h2 class="passport-title">01. PASSPORT</h2><div class="passport-table">${passport}</div>${customPassport}<div class="passport-note">This passport is a live research record. All sections can be edited by the archive administrator.</div><div class="object-actions"><button class="btn dark" id="objectEdit">EDIT PASSPORT</button>${point||mapsLink?`<button class="btn" id="objectMaps">${mapsLink?"GOOGLE MAPS":"VIEW ON MAP"}</button>`:""}${id?'<button class="btn" id="objectCopyLink" type="button">COPY LINK</button>':""}</div>${id?'<div class="passport-copy-status" id="passportCopyStatus" role="status"></div>':""}</aside></div>
   <div class="object-grid-2">
   <section class="object-cell"><h2 class="object-section-title">02 / HISTORY<span>Timeline</span><button type="button" class="passport-section-edit" data-edit-section="historySection">EDIT</button></h2><div class="timeline">${history}</div></section>
   <section class="object-cell"><h2 class="object-section-title">03 / ARCHITECTURE<span>Architectural reading</span><button type="button" class="passport-section-edit" data-edit-section="historySection">EDIT</button></h2><div class="arch-table">${arch}</div></section>
@@ -2638,21 +2730,23 @@ function details(i){
     img.onclick=()=>openPhoto(img.src);
   });
 
-  document.getElementById("objectOverlay").style.display="block";
-  const lockPageScroll=()=>{document.documentElement.classList.add("object-scroll-lock");document.body.classList.add("object-scroll-lock");};
-  const unlockPageScroll=()=>{document.documentElement.classList.remove("object-scroll-lock");document.body.classList.remove("object-scroll-lock");document.body.style.overflow="";document.documentElement.style.overflow="";};
-  lockPageScroll();
-  const back=()=>{document.getElementById("objectOverlay").style.display="none";unlockPageScroll();};
-  document.getElementById("objectClose").onclick=back;document.getElementById("objectEdit").onclick=()=>editor(i);
+  passportOverlay.style.display="block";
+  passportOverlay.dataset.buildingId=id;
+  document.documentElement.classList.add("object-scroll-lock");
+  document.body.classList.add("object-scroll-lock");
+  document.getElementById("objectClose").onclick=()=>closePassport();
+  document.getElementById("objectEdit").onclick=()=>editor(i);
+  const copyButton=document.getElementById("objectCopyLink");
+  if(copyButton)copyButton.onclick=()=>copyPassportLink(id);
   const mapsButton=document.getElementById("objectMaps");
   if(mapsButton)mapsButton.onclick=()=>{
     if(mapsLink)window.open(mapsLink,"_blank","noopener");
     else{
-      back();
+      closePassport("map-section");
       openBuildingMap(x);
     }
   };
-  document.getElementById("objectOverlay").scrollTop=0;
+  passportOverlay.scrollTop=0;
   document.getElementById("objectClose").focus({preventScroll:true});
 }
 
