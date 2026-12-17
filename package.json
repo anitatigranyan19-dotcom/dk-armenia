@@ -1,0 +1,12 @@
+{
+  "name": "dk-armenia",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/archive.test.cjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "leaflet": "1.9.4",
+    "playwright": "1.62.1"
+  }
+}
